@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>محفظة USDT TRC20 | شبكة TRON</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            dark: {
+              950: '#060911',
+              900: '#0b111e',
+              850: '#0f172a',
+              800: '#152036',
+              700: '#1e293b',
+            },
+            usdt: {
+              400: '#34d399',
+              500: '#26a17b',
+              600: '#1e8465',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- TronWeb & QRCode Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.2/dist/TronWeb.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #060911;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(21, 32, 54, 0.85), rgba(11, 17, 30, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+    .usdt-gradient {
+      background: linear-gradient(135deg, #26a17b 0%, #16654e 55%, #0f3f33 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .ltr-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+  </style>
+</head>
+<body class="bg-dark-950 text-slate-100 select-none">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-max px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold transition-all duration-200 flex items-center gap-2.5">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- PIN Lock Screen Overlay -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-40 bg-dark-950/98 backdrop-blur-xl hidden flex-col items-center justify-center p-6">
+    <div class="w-full max-w-sm text-center space-y-6">
+      <div class="w-16 h-16 mx-auto rounded-2xl usdt-gradient flex items-center justify-center shadow-lg shadow-emerald-950/60">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <div>
+        <h2 id="pin-screen-title" class="text-xl font-bold text-white">المحفظة مقفلة</h2>
+        <p id="pin-screen-subtitle" class="text-xs text-slate-400 mt-1">أدخل رمز PIN للمتابعة</p>
+      </div>
+
+      <!-- PIN Dots -->
+      <div id="pin-dots" class="flex items-center justify-center gap-3 py-2 ltr-num"></div>
+      <p id="pin-error-text" class="text-xs text-rose-400 min-h-[18px] font-medium"></p>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-3 max-w-[270px] mx-auto ltr-num">
+        <button onclick="pressPinKey('1')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">1</button>
+        <button onclick="pressPinKey('2')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">2</button>
+        <button onclick="pressPinKey('3')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">3</button>
+        <button onclick="pressPinKey('4')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">4</button>
+        <button onclick="pressPinKey('5')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">5</button>
+        <button onclick="pressPinKey('6')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">6</button>
+        <button onclick="pressPinKey('7')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">7</button>
+        <button onclick="pressPinKey('8')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">8</button>
+        <button onclick="pressPinKey('9')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">9</button>
+        <button id="pin-cancel-btn" onclick="cancelPinPrompt()" class="h-14 rounded-2xl bg-dark-900 text-xs font-semibold text-slate-400 hover:text-white transition">إلغاء</button>
+        <button onclick="pressPinKey('0')" class="h-14 rounded-2xl bg-dark-800 hover:bg-dark-700 active:scale-95 text-xl font-bold text-white transition">0</button>
+        <button onclick="backspacePinKey()" class="h-14 rounded-2xl bg-dark-900 hover:bg-dark-800 active:scale-95 text-base font-bold text-slate-300 transition">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col bg-dark-900/60 shadow-2xl border-x border-white/5">
+
+    <!-- Onboarding Screen (When No Wallet Exists) -->
+    <div id="onboarding-view" class="hidden flex-1 flex flex-col justify-between p-6 animate-fade">
+      <div class="pt-6 text-center space-y-4">
+        <div class="w-20 h-20 mx-auto rounded-3xl usdt-gradient flex items-center justify-center shadow-xl shadow-emerald-950/70">
+          <span class="text-3xl font-extrabold text-white tracking-tight">₮</span>
+        </div>
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 mb-2">شبكة TRON • TRC20</span>
+          <h1 class="text-2xl font-extrabold text-white">محفظة USDT TRC20</h1>
+          <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+            محفظة غير وصائية (Non-Custodial) سريعة وآمنة لتخزين وإرسال واستلام عملة USDT على شبكة TRON.
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 space-y-4 my-6">
+        <div class="flex bg-dark-950 p-1 rounded-2xl border border-white/5">
+          <button id="tab-onboard-create" onclick="switchOnboardingMode('create')" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-usdt-500 text-white transition">إنشاء محفظة جديدة</button>
+          <button id="tab-onboard-import" onclick="switchOnboardingMode('import')" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition">استيراد محفظة</button>
+        </div>
+
+        <!-- Create Mode -->
+        <div id="onboard-create-box" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 leading-relaxed flex gap-2.5">
+            <span class="text-base">⚠️</span>
+            <span>سيتم توليد مفتاح خاص (Private Key) فريد على جهازك فقط. احتفظ به في مكان آمن ولا تشاركه مع أي شخص.</span>
+          </div>
+          <button onclick="handleCreateWallet()" class="w-full py-3.5 rounded-2xl usdt-gradient hover:opacity-95 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-950/60 transition">
+            + توليد محفظة جديدة الآن
+          </button>
+        </div>
+
+        <!-- Import Mode -->
+        <div id="onboard-import-box" class="hidden space-y-3">
+          <label class="block text-xs font-semibold text-slate-300">أدخل المفتاح الخاص (Private Key - 64 حرفاً):</label>
+          <textarea id="import-pk-input" rows="3" placeholder="الصق المفتاح الخاص هنا..." class="w-full p-3 rounded-2xl bg-dark-950 border border-white/10 text-xs text-emerald-300 font-mono focus:outline-none focus:border-usdt-500 ltr-num select-text"></textarea>
+          <button onclick="handleImportWallet()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm transition">
+            استيراد وفتح المحفظة
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500 pb-2">
+        تعمل المفاتيح محلياً على جهازك • يدعم Mainnet و Shasta و Demo
+      </p>
+    </div>
+
+    <!-- Main Wallet App (When Wallet Exists) -->
+    <div id="app-view" class="hidden flex-1 flex flex-col">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-dark-900/90 backdrop-blur-md border-b border-white/5 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl usdt-gradient flex items-center justify-center font-extrabold text-white text-lg shadow">₮</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm text-white">USDT Wallet</span>
+              <span id="network-badge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">تجريبي</span>
+            </div>
+            <button onclick="copyWalletAddress()" class="text-[11px] text-slate-400 hover:text-emerald-400 flex items-center gap-1 mt-0.5 ltr-num">
+              <span id="header-short-address">T...</span>
+              <span>📋</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Network Switcher -->
+          <select id="network-select" onchange="changeNetwork(this.value)" class="bg-dark-800 text-xs font-bold text-slate-200 border border-white/10 rounded-xl px-2.5 py-2 focus:outline-none focus:border-usdt-500">
+            <option value="demo">وضع التجربة (Demo)</option>
+            <option value="shasta">اختبار (Shasta)</option>
+            <option value="mainnet">الرئيسية (Mainnet)</option>
+          </select>
+
+          <!-- Instant Lock Button -->
+          <button id="header-lock-btn" onclick="lockAppNow()" title="قفل المحفظة" class="hidden p-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-amber-400 border border-white/10 transition">
+            🔒
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Screens -->
+      <main class="flex-1 p-4 pb-24 space-y-4 overflow-y-auto">
+
+        <!-- TAB 1: HOME / WALLET -->
+        <section id="screen-home" class="space-y-4 animate-fade">
+          <!-- Balance Card -->
+          <div class="usdt-gradient rounded-3xl p-5 shadow-xl shadow-emerald-950/50 relative overflow-hidden">
+            <div class="absolute -left-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-100/90">إجمالي الرصيد المتاح</span>
+              <button onclick="refreshBalances(true)" id="refresh-btn" class="text-xs bg-black/25 hover:bg-black/35 text-white px-2.5 py-1 rounded-xl flex items-center gap-1 transition">
+                <span id="refresh-icon">🔄</span>
+                <span>تحديث</span>
+              </button>
+            </div>
+
+            <div class="mt-3 flex items-baseline gap-2 ltr-num">
+              <span id="usdt-balance" class="text-3xl font-extrabold text-white tracking-tight">0.00</span>
+              <span class="text-sm font-bold text-emerald-100">USDT</span>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1.5 text-emerald-100/90">
+                <span>رصيد الرسوم (TRX):</span>
+                <span id="trx-balance" class="font-bold text-white ltr-num">0.00 TRX</span>
+              </div>
+              <span class="text-[11px] bg-black/20 px-2 py-0.5 rounded-lg text-emerald-100 font-semibold">TRC20</span>
+            </div>
+          </div>
+
+          <!-- Low TRX Gas Warning -->
+          <div id="low-trx-warning" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-start gap-2">
+            <span>⛽</span>
+            <span>رصيد <b>TRX</b> منخفض. يمكنك استقبال USDT مجاناً، لكن ستحتاج حوالي <b>15 - 30 TRX</b> لتغطية رسوم الطاقة (Energy) عند الإرسال.</span>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="switchTab('send')" class="glass-card hover:border-usdt-500/50 active:scale-[0.98] p-3.5 rounded-2xl flex items-center justify-center gap-2.5 font-bold text-sm text-white transition">
+              <span class="w-8 h-8 rounded-xl bg-usdt-500/20 text-usdt-400 flex items-center justify-center text-base">↗️</span>
+              <span>إرسال USDT</span>
+            </button>
+            <button onclick="switchTab('receive')" class="glass-card hover:border-usdt-500/50 active:scale-[0.98] p-3.5 rounded-2xl flex items-center justify-center gap-2.5 font-bold text-sm text-white transition">
+              <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-base">↙️</span>
+              <span>استلام USDT</span>
+            </button>
+          </div>
+
+          <!-- Transactions Section -->
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-white">سجل المعاملات</h3>
+              <div class="flex bg-dark-950 p-0.5 rounded-xl border border-white/5 text-[11px]">
+                <button onclick="setTxFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg bg-dark-800 text-white font-bold">الكل</button>
+                <button onclick="setTxFilter('in')" id="filter-in" class="px-2.5 py-1 rounded-lg text-slate-400 font-semibold">وارد</button>
+                <button onclick="setTxFilter('out')" id="filter-out" class="px-2.5 py-1 rounded-lg text-slate-400 font-semibold">صادر</button>
+              </div>
+            </div>
+
+            <div id="tx-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SEND USDT -->
+        <section id="screen-send" class="hidden space-y-4 animate-fade">
+          <div class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-white">إرسال عملة USDT (TRC20)</h2>
+              <span class="text-xs text-slate-400">المتاح: <b id="send-available-usdt" class="text-emerald-400 ltr-num">0.00</b></span>
+            </div>
+
+            <!-- Recipient Address -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-300">عنوان المستلم (شبكة TRON):</label>
+                <button onclick="openContactPicker()" class="text-xs font-bold text-emerald-400 hover:underline">📒 اختيار من العناوين</button>
+              </div>
+              <input id="send-to-input" type="text" placeholder="T..." class="w-full p-3.5 rounded-2xl bg-dark-950 border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-usdt-500 ltr-num select-text" />
+            </div>
+
+            <!-- Amount -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-slate-300">المبلغ (USDT):</label>
+              <div class="relative flex items-center">
+                <input id="send-amount-input" type="number" step="0.01" min="0" placeholder="0.00" class="w-full p-3.5 pl-16 rounded-2xl bg-dark-950 border border-white/10 text-base font-bold text-white focus:outline-none focus:border-usdt-500 ltr-num select-text" />
+                <button onclick="fillMaxAmount()" class="absolute left-2.5 px-2.5 py-1 rounded-xl bg-usdt-500/20 text-usdt-400 text-xs font-bold hover:bg-usdt-500/30">الكل</button>
+              </div>
+            </div>
+
+            <!-- Summary Box -->
+            <div class="p-3.5 rounded-2xl bg-dark-950/90 border border-white/5 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-400">
+                <span>الشبكة:</span>
+                <span class="text-slate-200 font-bold">TRON (TRC20)</span>
+              </div>
+              <div class="flex justify-between text-slate-400">
+                <span>الرسوم التقديرية للشبكة:</span>
+                <span class="text-amber-300 font-semibold">~ 13 - 27 TRX (Energy)</span>
+              </div>
+            </div>
+
+            <button id="send-submit-btn" onclick="initiateSendUSDT()" class="w-full py-3.5 rounded-2xl usdt-gradient hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-950/50 transition">
+              تأكيد وإرسال USDT الآن
+            </button>
+          </div>
+
+          <!-- Quick Saved Contacts Strip -->
+          <div id="send-contacts-quick" class="glass-card rounded-3xl p-4 space-y-2.5 hidden">
+            <span class="text-xs font-bold text-slate-300">إرسال سريع لجهة محفوظة:</span>
+            <div id="send-contacts-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: RECEIVE USDT -->
+        <section id="screen-receive" class="hidden space-y-4 animate-fade">
+          <div class="glass-card rounded-3xl p-6 text-center space-y-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">TRON • TRC20</span>
+              <h2 class="text-lg font-bold text-white mt-2">استلام عملة USDT</h2>
+              <p class="text-xs text-slate-400 mt-1">امسح رمز QR أو انسخ عنوان محفظتك للإيداع من بينانس أو أي محفظة أخرى</p>
+            </div>
+
+            <!-- QR Container -->
+            <div class="bg-white p-4 rounded-3xl w-fit mx-auto shadow-xl">
+              <div id="qrcode-box" class="w-[180px] h-[180px] flex items-center justify-center"></div>
+            </div>
+
+            <!-- Full Address Box -->
+            <div class="p-3.5 rounded-2xl bg-dark-950 border border-white/10 space-y-2">
+              <span class="block text-[11px] text-slate-400">عنوان محفظتك (TRC20):</span>
+              <p id="receive-full-address" class="text-xs font-mono font-bold text-emerald-300 break-all ltr-num select-all">T...</p>
+            </div>
+
+            <button onclick="copyWalletAddress()" class="w-full py-3.5 rounded-2xl usdt-gradient hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <span>📋</span>
+              <span>نسخ عنوان المحفظة</span>
+            </button>
+
+            <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-200 leading-relaxed">
+              ⚠️ أرسل عملات <b>USDT</b> عبر شبكة <b>TRON (TRC20)</b> فقط إلى هذا العنوان. الإرسال عبر شبكات أخرى (مثل ERC20 أو BEP20) سيؤدي لفقدان الأموال.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ADDRESS BOOK -->
+        <section id="screen-contacts" class="hidden space-y-4 animate-fade">
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-white">دفتر العناوين المحفوظة</h2>
+              <button onclick="toggleAddContactForm()" class="px-3 py-1.5 rounded-xl usdt-gradient text-xs font-bold text-white">+ إضافة عنوان</button>
+            </div>
+
+            <!-- Add / Edit Contact Form -->
+            <div id="contact-form-box" class="hidden p-3.5 rounded-2xl bg-dark-950 border border-white/10 space-y-3">
+              <input type="hidden" id="contact-edit-id" />
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300 font-semibold">اسم الجهة أو المحفظة:</label>
+                <input id="contact-name-input" type="text" placeholder="مثال: حسابي في بينانس" class="w-full p-2.5 rounded-xl bg-dark-900 border border-white/10 text-xs text-white focus:outline-none focus:border-usdt-500 select-text" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300 font-semibold">عنوان TRC20 (يبدأ بـ T):</label>
+                <input id="contact-addr-input" type="text" placeholder="T..." class="w-full p-2.5 rounded-xl bg-dark-900 border border-white/10 text-xs text-emerald-300 font-mono focus:outline-none focus:border-usdt-500 ltr-num select-text" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-slate-300 font-semibold">ملاحظة (اختياري):</label>
+                <input id="contact-note-input" type="text" placeholder="مثال: محفظة التداول" class="w-full p-2.5 rounded-xl bg-dark-900 border border-white/10 text-xs text-white focus:outline-none focus:border-usdt-500 select-text" />
+              </div>
+              <div class="flex gap-2">
+                <button onclick="saveContact()" class="flex-1 py-2.5 rounded-xl bg-usdt-500 hover:bg-usdt-600 text-white text-xs font-bold">حفظ العنوان</button>
+                <button onclick="toggleAddContactForm(false)" class="px-4 py-2.5 rounded-xl bg-dark-800 text-slate-300 text-xs font-bold">إلغاء</button>
+              </div>
+            </div>
+
+            <!-- Search Input -->
+            <input id="contact-search-input" oninput="renderContacts()" type="text" placeholder="🔍 ابحث بالاسم أو العنوان..." class="w-full p-3 rounded-2xl bg-dark-950 border border-white/10 text-xs text-white focus:outline-none focus:border-usdt-500 select-text" />
+
+            <!-- Contacts List -->
+            <div id="contacts-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SETTINGS & API & SECURITY -->
+        <section id="screen-settings" class="hidden space-y-4 animate-fade">
+
+          <!-- 1. TronGrid API Connection -->
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🌐</span>
+                <h3 class="font-bold text-sm text-white">ربط الشبكة (TronGrid API)</h3>
+              </div>
+              <span id="api-status-badge" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300">غير مضاف</span>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+              أضف مفتاح <b>TRON-PRO-API-KEY</b> الخاص بك لضمان اتصال سريع ومستقر بالشبكة الرئيسية (Mainnet) دون قيود.
+            </p>
+
+            <div class="relative flex items-center">
+              <input id="trongrid-api-input" type="password" placeholder="الصق مفتاح TronGrid API هنا..." class="w-full p-3 pl-12 rounded-2xl bg-dark-950 border border-white/10 text-xs text-emerald-300 font-mono focus:outline-none focus:border-usdt-500 ltr-num select-text" />
+              <button onclick="toggleApiVisibility()" class="absolute left-3 text-slate-400 hover:text-white text-sm" title="إظهار/إخفاء">👁️</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="saveTronGridApiKey()" class="py-2.5 rounded-xl bg-usdt-500 hover:bg-usdt-600 text-white text-xs font-bold transition">حفظ المفتاح</button>
+              <button onclick="testTronGridConnection()" id="test-api-btn" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">فحص الاتصال</button>
+              <button onclick="clearTronGridApiKey()" class="py-2.5 rounded-xl bg-dark-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 text-xs font-bold transition">حذف</button>
+            </div>
+
+            <div id="api-test-result" class="hidden p-2.5 rounded-xl text-xs font-medium"></div>
+          </div>
+
+          <!-- 2. PIN Security Settings -->
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🛡️</span>
+                <h3 class="font-bold text-sm text-white">الحماية برمز PIN (SHA-256)</h3>
+              </div>
+              <span id="pin-status-badge" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300">غير مفعّل</span>
+            </div>
+
+            <div id="pin-setup-controls" class="space-y-2.5">
+              <div class="flex gap-2">
+                <button onclick="startSetPin(4)" class="flex-1 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-white/10 text-xs font-bold text-white">تعيين PIN (4 أرقام)</button>
+                <button onclick="startSetPin(6)" class="flex-1 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-white/10 text-xs font-bold text-white">تعيين PIN (6 أرقام)</button>
+              </div>
+            </div>
+
+            <div id="pin-active-controls" class="hidden space-y-3">
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-950/80 border border-white/5 text-xs">
+                <span class="text-slate-300">طلب رمز PIN عند إرسال الأموال</span>
+                <input id="pin-require-send" type="checkbox" onchange="updatePinPreferences()" class="w-4 h-4 accent-emerald-500" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-dark-950/80 border border-white/5 text-xs">
+                <span class="text-slate-300">طلب رمز PIN لعرض المفتاح الخاص</span>
+                <input id="pin-require-pk" type="checkbox" onchange="updatePinPreferences()" class="w-4 h-4 accent-emerald-500" />
+              </label>
+              <div class="flex gap-2">
+                <button onclick="lockAppNow()" class="flex-1 py-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">قفل التطبيق الآن</button>
+                <button onclick="disablePinSecurity()" class="flex-1 py-2.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/25 text-xs font-bold">إلغاء القفل</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Private Key Backup & Danger Zone -->
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🔑</span>
+              <h3 class="font-bold text-sm text-white">النسخ الاحتياطي وإدارة المحفظة</h3>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              احفظ المفتاح الخاص (Private Key) في مكان آمن خارج الهاتف لتتمكن من استعادة أموالك في أي وقت.
+            </p>
+
+            <div id="pk-reveal-box" class="hidden p-3 rounded-2xl bg-dark-950 border border-amber-500/30 space-y-2">
+              <p id="pk-display-text" class="text-xs font-mono text-amber-300 break-all ltr-num select-all"></p>
+              <button onclick="copyPrivateKey()" class="w-full py-2 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-bold">نسخ المفتاح الخاص</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="requestRevealPrivateKey()" class="py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-white/10 text-xs font-bold text-amber-300">إظهار المفتاح الخاص</button>
+              <button onclick="confirmLogoutWallet()" class="py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 border border-rose-500/30 text-xs font-bold text-rose-300">تسجيل خروج / تغيير</button>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-20 bg-dark-900/95 backdrop-blur-lg border-t border-white/10 px-2 py-2 grid grid-cols-5 gap-1">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-400 bg-emerald-500/10 transition">
+          <span class="text-base">💳</span>
+          <span class="text-[10px] font-bold mt-0.5">المحفظة</span>
+        </button>
+        <button onclick="switchTab('send')" id="nav-send" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition">
+          <span class="text-base">↗️</span>
+          <span class="text-[10px] font-bold mt-0.5">إرسال</span>
+        </button>
+        <button onclick="switchTab('receive')" id="nav-receive" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition">
+          <span class="text-base">↙️</span>
+          <span class="text-[10px] font-bold mt-0.5">استلام</span>
+        </button>
+        <button onclick="switchTab('contacts')" id="nav-contacts" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition">
+          <span class="text-base">📒</span>
+          <span class="text-[10px] font-bold mt-0.5">العناوين</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition">
+          <span class="text-base">⚙️</span>
+          <span class="text-[10px] font-bold mt-0.5">الإعدادات</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Contact Picker Modal -->
+  <div id="contact-picker-modal" class="fixed inset-0 z-30 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 space-y-3 animate-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">اختر جهة اتصال محفوظة</h3>
+        <button onclick="closeContactPicker()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
+      </div>
+      <div id="picker-contacts-list" class="max-h-64 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CONSTANTS & STORAGE KEYS
+    // =========================================================
+    const STORAGE_KEYS = {
+      WALLET: 'usdt_trc20_wallet_v1',
+      NETWORK: 'usdt_trc20_network_v1',
+      API_KEY: 'usdt_trc20_trongrid_key_v1',
+      CONTACTS: 'usdt_trc20_contacts_v1',
+      PIN_CONFIG: 'usdt_trc20_pin_v1',
+      DEMO_DATA: 'usdt_trc20_demo_state_v1'
+    };
+
+    const NETWORK_CONFIG = {
+      demo: {
+        name: 'تجريبي',
+        fullHost: '',
+        usdtContract: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
+        explorer: 'https://tronscan.org/#/transaction/'
+      },
+      shasta: {
+        name: 'Shasta Testnet',
+        fullHost: 'https://api.shasta.trongrid.io',
+        usdtContract: 'TG3XXyExBkPp9nwr洋', // Fallback overridden below with valid Shasta test contract
+        explorer: 'https://shasta.tronscan.org/#/transaction/'
+      },
+      mainnet: {
+        name: 'Mainnet',
+        fullHost: 'https://api.trongrid.io',
+        usdtContract: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
+        explorer: 'https://tronscan.org/#/transaction/'
+      }
+    };
+    // Valid Shasta Testnet TRC20 USDT contract
+    NETWORK_CONFIG.shasta.usdtContract = 'TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj';
+
+    // =========================================================
+    // 2. APPLICATION STATE
+    // =========================================================
+    let appState = {
+      wallet: null, // { address, privateKey }
+      network: 'demo',
+      apiKey: '',
+      usdtBalance: 0,
+      trxBalance: 0,
+      transactions: [],
+      txFilter: 'all',
+      contacts: [],
+      pinConfig: null, // { hash, length, requireSend, requirePk }
+      isLocked: false
+    };
+
+    // PIN Flow Temporary State
+    let pinFlow = {
+      mode: 'unlock', // 'unlock' | 'verify' | 'set_1' | 'set_2'
+      targetLength: 4,
+      buffer: '',
+      firstEntry: '',
+      onSuccess: null
+    };
+
+    // =========================================================
+    // 3. INITIALIZATION
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      renderAppEntry();
+    });
+
+    function loadPersistedState() {
+      try {
+        const savedWallet = localStorage.getItem(STORAGE_KEYS.WALLET);
+        if (savedWallet) appState.wallet = JSON.parse(savedWallet);
+
+        const savedNet = localStorage.getItem(STORAGE_KEYS.NETWORK);
+        if (savedNet && NETWORK_CONFIG[savedNet]) appState.network = savedNet;
+
+        const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+        if (savedKey) appState.apiKey = savedKey;
+
+        const savedContacts = localStorage.getItem(STORAGE_KEYS.CONTACTS);
+        if (savedContacts) appState.contacts = JSON.parse(savedContacts);
+
+        const savedPin = localStorage.getItem(STORAGE_KEYS.PIN_CONFIG);
+        if (savedPin) appState.pinConfig = JSON.parse(savedPin);
+      } catch (e) {
+        console.error('Error loading storage:', e);
+      }
+    }
+
+    function renderAppEntry() {
+      const onboardEl = document.getElementById('onboarding-view');
+      const appEl = document.getElementById('app-view');
+
+      if (!appState.wallet) {
+        onboardEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        return;
+      }
+
+      onboardEl.classList.add('hidden');
+      appEl.classList.remove('hidden');
+
+      // Populate Header & Settings
+      document.getElementById('header-short-address').textContent = shortenAddress(appState.wallet.address);
+      document.getElementById('receive-full-address').textContent = appState.wallet.address;
+      document.getElementById('network-select').value = appState.network;
+      document.getElementById('trongrid-api-input').value = appState.apiKey;
+
+      updateNetworkBadge();
+      updateApiStatusBadge();
+      updatePinSettingsUI();
+      renderQRCode();
+      renderContacts();
+
+      // Lock on startup if PIN is enabled
+      if (appState.pinConfig && appState.pinConfig.hash) {
+        lockAppNow();
+      }
+
+      refreshBalances(false);
+    }
+
+    // =========================================================
+    // 4. TOAST HELPER
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+
+      toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] w-max px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold flex items-center gap-2 animate-fade';
+      if (type === 'success') {
+        toast.classList.add('bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200');
+        icon.textContent = '✅';
+      } else if (type === 'error') {
+        toast.classList.add('bg-rose-950/95', 'border-rose-500/40', 'text-rose-200');
+        icon.textContent = '⚠️';
+      } else {
+        toast.classList.add('bg-dark-800/95', 'border-white/15', 'text-slate-100');
+        icon.textContent = 'ℹ️';
+      }
+
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================
+    // 5. WALLET CREATION & IMPORT
+    // =========================================================
+    function switchOnboardingMode(mode) {
+      const createBtn = document.getElementById('tab-onboard-create');
+      const importBtn = document.getElementById('tab-onboard-import');
+      const createBox = document.getElementById('onboard-create-box');
+      const importBox = document.getElementById('onboard-import-box');
+
+      if (mode === 'create') {
+        createBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-usdt-500 text-white transition';
+        importBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
+        createBox.classList.remove('hidden');
+        importBox.classList.add('hidden');
+      } else {
+        importBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-usdt-500 text-white transition';
+        createBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
+        importBox.classList.remove('hidden');
+        createBox.classList.add('hidden');
+      }
+    }
+
+    async function handleCreateWallet() {
+      try {
+        let address = '';
+        let privateKey = '';
+
+        if (window.TronWeb) {
+          const tw = new window.TronWeb({ fullHost: 'https://api.trongrid.io' });
+          const acc = await tw.createAccount();
+          address = acc.address.base58;
+          privateKey = acc.privateKey;
+        } else {
+          throw new Error('مكتبة TronWeb قيد التحميل، تأكد من الاتصال بالإنترنت وأعد المحاولة.');
+        }
+
+        appState.wallet = { address, privateKey };
+        localStorage.setItem(STORAGE_KEYS.WALLET, JSON.stringify(appState.wallet));
+        initDemoDataIfEmpty(address);
+        showToast('تم إنشاء محفظتك الجديدة بنجاح!', 'success');
+        renderAppEntry();
+      } catch (err) {
+        showToast(err.message || 'حدث خطأ أثناء إنشاء المحفظة', 'error');
+      }
+    }
+
+    function handleImportWallet() {
+      const rawPk = document.getElementById('import-pk-input').value.trim().replace(/^0x/i, '');
+      if (!/^[0-9a-fA-F]{64}$/.test(rawPk)) {
+        showToast('المفتاح الخاص غير صحيح (يجب أن يكون 64 رمزاً سداسياً)', 'error');
+        return;
+      }
+
+      try {
+        if (!window.TronWeb) {
+          throw new Error('مكتبة TronWeb غير متوفرة حالياً');
+        }
+        const tw = new window.TronWeb({ fullHost: 'https://api.trongrid.io' });
+        const address = tw.address.fromPrivateKey(rawPk);
+        if (!address || !address.startsWith('T')) {
+          throw new Error('تعذر استخراج عنوان TRON من هذا المفتاح');
+        }
+
+        appState.wallet = { address, privateKey: rawPk };
+        localStorage.setItem(STORAGE_KEYS.WALLET, JSON.stringify(appState.wallet));
+        initDemoDataIfEmpty(address);
+        showToast('تم استيراد المحفظة بنجاح!', 'success');
+        renderAppEntry();
+      } catch (err) {
+        showToast(err.message || 'فشل استيراد المفتاح الخاص', 'error');
+      }
+    }
+
+    function initDemoDataIfEmpty(myAddress) {
+      if (!localStorage.getItem(STORAGE_KEYS.DEMO_DATA)) {
+        const demoObj = {
+          usdt: 1250.00,
+          trx: 45.50,
+          txs: [
+            {
+              id: '8f4b9c2a1e7d6034a91b8c5e2f0194d3b7a6c8e1f20495837261549382716501',
+              type: 'in',
+              amount: 1500.00,
+              from: 'TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL',
+              to: myAddress,
+              timestamp: Date.now() - 86400000 * 2
+            },
+            {
+              id: '3c7e1a904b2d8f61e5a3c9b7d4f20183746592837465192837465192837465aa',
+              type: 'out',
+              amount: 250.00,
+              from: myAddress,
+              to: 'TLa2f6VPqDgRE67v1736s7bJ8Ray5wYjU7',
+              timestamp: Date.now() - 3600000 * 5
+            }
+          ]
+        };
+        localStorage.setItem(STORAGE_KEYS.DEMO_DATA, JSON.stringify(demoObj));
+      }
+    }
+
+    // =========================================================
+    // 6. TRONWEB INSTANCE & NETWORK MANAGEMENT
+    // =========================================================
+    function getTronWebInstance() {
+      const cfg = NETWORK_CONFIG[appState.network];
+      const options = {
+        fullHost: cfg.fullHost,
+        privateKey: appState.wallet ? appState.wallet.privateKey : undefined
+      };
+      if (appState.apiKey && appState.apiKey.trim().length > 0) {
+        options.headers = { 'TRON-PRO-API-KEY': appState.apiKey.trim() };
+      }
+      return new window.TronWeb(options);
+    }
+
+    function changeNetwork(net) {
+      appState.network = net;
+      localStorage.setItem(STORAGE_KEYS.NETWORK, net);
+      updateNetworkBadge();
+      refreshBalances(true);
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById('network-badge');
+      if (appState.network === 'demo') {
+        badge.textContent = 'تجريبي';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else if (appState.network === 'shasta') {
+        badge.textContent = 'Shasta';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+      } else {
+        badge.textContent = 'Mainnet';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
+    async function refreshBalances(notify = false) {
+      if (!appState.wallet) return;
+      const icon = document.getElementById('refresh-icon');
+      icon.classList.add('animate-spin');
+
+      try {
+        if (appState.network === 'demo') {
+          const demo = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_DATA) || '{"usdt":0,"trx":0,"txs":[]}');
+          appState.usdtBalance = Number(demo.usdt || 0);
+          appState.trxBalance = Number(demo.trx || 0);
+          appState.transactions = demo.txs || [];
+          updateBalanceUI();
+          renderTransactions();
+          if (notify) showToast('تم تحديث الرصيد (وضع التجربة)', 'success');
+          return;
+        }
+
+        const tw = getTronWebInstance();
+        const cfg = NETWORK_CONFIG[appState.network];
+
+        // 1. Fetch TRX Balance
+        const sunBalance = await tw.trx.getBalance(appState.wallet.address);
+        appState.trxBalance = Number(tw.fromSun(sunBalance));
+
+        // 2. Fetch USDT TRC20 Balance
+        const contract = await tw.contract().at(cfg.usdtContract);
+        const rawUsdt = await contract.balanceOf(appState.wallet.address).call();
+        const usdtUnits = typeof rawUsdt === 'object' && rawUsdt._hex ? parseInt(rawUsdt._hex, 16) : Number(rawUsdt.toString());
+        appState.usdtBalance = usdtUnits / 1e6;
+
+        updateBalanceUI();
+        await fetchRealTransactions(cfg);
+
+        if (notify) showToast('تم تحديث الأرصدة من البلوكتشين', 'success');
+      } catch (err) {
+        console.error(err);
+        if (notify) showToast('تعذر جلب البيانات: تأكد من مفتاح TronGrid API أو الاتصال', 'error');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function fetchRealTransactions(cfg) {
+      try {
+        const headers = {};
+        if (appState.apiKey) headers['TRON-PRO-API-KEY'] = appState.apiKey.trim();
+        const url = `${cfg.fullHost}/v1/accounts/${appState.wallet.address}/transactions/trc20?limit=25&contract_address=${cfg.usdtContract}`;
+        const res = await fetch(url, { headers });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && Array.isArray(json.data)) {
+          appState.transactions = json.data.map(item => ({
+            id: item.transaction_id,
+            type: item.to === appState.wallet.address ? 'in' : 'out',
+            amount: Number(item.value || 0) / 1e6,
+            from: item.from,
+            to: item.to,
+            timestamp: item.block_timestamp
+          }));
+          renderTransactions();
+        }
+      } catch (e) {
+        console.warn('TX history fetch error:', e);
+      }
+    }
+
+    function updateBalanceUI() {
+      document.getElementById('usdt-balance').textContent = appState.usdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('trx-balance').textContent = `${appState.trxBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TRX`;
+      document.getElementById('send-available-usdt').textContent = `${appState.usdtBalance.toFixed(2)} USDT`;
+
+      const warnEl = document.getElementById('low-trx-warning');
+      if (appState.network !== 'demo' && appState.trxBalance < 15) {
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 7. SEND & RECEIVE USDT
+    // =========================================================
+    function fillMaxAmount() {
+      document.getElementById('send-amount-input').value = appState.usdtBalance.toFixed(2);
+    }
+
+    function initiateSendUSDT() {
+      const toAddr = document.getElementById('send-to-input').value.trim();
+      const amount = parseFloat(document.getElementById('send-amount-input').value);
+
+      if (!toAddr || !toAddr.startsWith('T') || toAddr.length !== 34) {
+        showToast('عنوان TRON غير صحيح (يجب أن يبدأ بحرف T ويتكون من 34 رمزاً)', 'error');
+        return;
+      }
+      if (toAddr === appState.wallet.address) {
+        showToast('لا يمكنك الإرسال إلى نفس عنوان محفظتك', 'error');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showToast('يرجى إدخال مبلغ صحيح أكبر من صفر', 'error');
+        return;
+      }
+      if (amount > appState.usdtBalance) {
+        showToast('رصيد USDT غير كافٍ لإتمام العملية', 'error');
+        return;
+      }
+
+      if (appState.pinConfig && appState.pinConfig.hash && appState.pinConfig.requireSend) {
+        promptPinVerification('أدخل رمز PIN لتأكيد الإرسال', () => executeSendUSDT(toAddr, amount));
+      } else {
+        executeSendUSDT(toAddr, amount);
+      }
+    }
+
+    async function executeSendUSDT(toAddr, amount) {
+      const btn = document.getElementById('send-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'جاري تنفيذ المعاملة...';
+
+      try {
+        if (appState.network === 'demo') {
+          await new Promise(r => setTimeout(r, 700));
+          const demo = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_DATA) || '{"usdt":0,"trx":0,"txs":[]}');
+          demo.usdt = Math.max(0, Number(demo.usdt) - amount);
+          demo.trx = Math.max(0, Number(demo.trx) - 13.5);
+          demo.txs.unshift({
+            id: Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+            type: 'out',
+            amount,
+            from: appState.wallet.address,
+            to: toAddr,
+            timestamp: Date.now()
+          });
+          localStorage.setItem(STORAGE_KEYS.DEMO_DATA, JSON.stringify(demo));
+
+          document.getElementById('send-to-input').value = '';
+          document.getElementById('send-amount-input').value = '';
+          showToast(`تم إرسال ${amount} USDT بنجاح (وضع التجربة)!`, 'success');
+          switchTab('home');
+          refreshBalances(false);
+          return;
+        }
+
+        if (appState.trxBalance < 10) {
+          throw new Error('رصيد TRX غير كافٍ لتغطية رسوم الطاقة (تحتاج 15 TRX على الأقل)');
+        }
+
+        const tw = getTronWebInstance();
+        const cfg = NETWORK_CONFIG[appState.network];
+        const contract = await tw.contract().at(cfg.usdtContract);
+        const amountSun = Math.round(amount * 1e6);
+
+        const txId = await contract.transfer(toAddr, amountSun).send({
+          feeLimit: 40000000 // 40 TRX max fee limit
+        });
+
+        document.getElementById('send-to-input').value = '';
+        document.getElementById('send-amount-input').value = '';
+        showToast('تم بث المعاملة بنجاح على شبكة TRON!', 'success');
+        switchTab('home');
+        setTimeout(() => refreshBalances(false), 2500);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'فشل إرسال المعاملة', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تأكيد وإرسال USDT الآن';
+      }
+    }
+
+    function renderQRCode() {
+      const box = document.getElementById('qrcode-box');
+      if (!box || !appState.wallet) return;
+      box.innerHTML = '';
+      if (window.QRCode) {
+        new window.QRCode(box, {
+          text: appState.wallet.address,
+          width: 180,
+          height: 180,
+          colorDark: '#060911',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    // =========================================================
+    // 8. TRANSACTIONS LIST & FILTERING
+    // =========================================================
+    function setTxFilter(filter) {
+      appState.txFilter = filter;
+      ['all', 'in', 'out'].forEach(f => {
+        const el = document.getElementById(`filter-${f}`);
+        if (f === filter) {
+          el.className = 'px-2.5 py-1 rounded-lg bg-dark-800 text-white font-bold';
+        } else {
+          el.className = 'px-2.5 py-1 rounded-lg text-slate-400 font-semibold';
+        }
+      });
+      renderTransactions();
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById('tx-list');
+      const filtered = appState.transactions.filter(tx => {
+        if (appState.txFilter === 'all') return true;
+        return tx.type === appState.txFilter;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">لا توجد معاملات لعرضها حالياً</div>`;
+        return;
+      }
+
+      const explorerBase = NETWORK_CONFIG[appState.network].explorer;
+      list.innerHTML = filtered.map(tx => {
+        const isIn = tx.type === 'in';
+        const peerAddr = isIn ? tx.from : tx.to;
+        const contactName = getContactNameByAddress(peerAddr);
+        const peerLabel = contactName ? `${contactName} (${shortenAddress(peerAddr)})` : shortenAddress(peerAddr);
+        const dateStr = new Date(tx.timestamp).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="p-3 rounded-2xl bg-dark-950/80 border border-white/5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${isIn ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'} flex items-center justify-center font-bold shrink-0">
+                ${isIn ? '↙️' : '↗️'}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white">${isIn ? 'استلام USDT' : 'إرسال USDT'}</span>
+                  <a href="${explorerBase}${tx.id}" target="_blank" rel="noopener" class="text-[10px] text-sky-400 hover:underline">TronScan ↗</a>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate ltr-num">${peerLabel}</p>
+                <span class="text-[10px] text-slate-500">${dateStr}</span>
+              </div>
+            </div>
+            <div class="text-left shrink-0 ltr-num">
+              <span class="text-xs font-extrabold ${isIn ? 'text-emerald-400' : 'text-rose-400'}">
+                ${isIn ? '+' : '-'}${Number(tx.amount).toFixed(2)}
+              </span>
+              <span class="block text-[10px] text-slate-500">USDT</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 9. ADDRESS BOOK (CONTACTS)
+    // =========================================================
+    function toggleAddContactForm(forceState) {
+      const box = document.getElementById('contact-form-box');
+      const shouldShow = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+      if (shouldShow) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('contact-edit-id').value = '';
+        document.getElementById('contact-name-input').value = '';
+        document.getElementById('contact-addr-input').value = '';
+        document.getElementById('contact-note-input').value = '';
+      }
+    }
+
+    function saveContact() {
+      const id = document.getElementById('contact-edit-id').value;
+      const name = document.getElementById('contact-name-input').value.trim();
+      const address = document.getElementById('contact-addr-input').value.trim();
+      const note = document.getElementById('contact-note-input').value.trim();
+
+      if (!name) {
+        showToast('يرجى إدخال اسم جهة الاتصال', 'error');
+        return;
+      }
+      if (!address.startsWith('T') || address.length !== 34) {
+        showToast('عنوان TRC20 غير صحيح (يجب أن يبدأ بـ T وطوله 34 حرفاً)', 'error');
+        return;
+      }
+
+      if (id) {
+        const idx = appState.contacts.findIndex(c => c.id === id);
+        if (idx !== -1) appState.contacts[idx] = { id, name, address, note };
+      } else {
+        appState.contacts.unshift({
+          id: 'c_' + Date.now(),
+          name,
+          address,
+          note
+        });
+      }
+
+      localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(appState.contacts));
+      toggleAddContactForm(false);
+      renderContacts();
+      renderTransactions();
+      showToast('تم حفظ العنوان بنجاح', 'success');
+    }
+
+    function editContact(id) {
+      const c = appState.contacts.find(item => item.id === id);
+      if (!c) return;
+      document.getElementById('contact-edit-id').value = c.id;
+      document.getElementById('contact-name-input').value = c.name;
+      document.getElementById('contact-addr-input').value = c.address;
+      document.getElementById('contact-note-input').value = c.note || '';
+      toggleAddContactForm(true);
+    }
+
+    function deleteContact(id) {
+      appState.contacts = appState.contacts.filter(c => c.id !== id);
+      localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(appState.contacts));
+      renderContacts();
+      renderTransactions();
+      showToast('تم حذف العنوان', 'info');
+    }
+
+    function quickSendToContact(address) {
+      document.getElementById('send-to-input').value = address;
+      switchTab('send');
+    }
+
+    function getContactNameByAddress(addr) {
+      const found = appState.contacts.find(c => c.address === addr);
+      return found ? found.name : null;
+    }
+
+    function renderContacts() {
+      const query = (document.getElementById('contact-search-input')?.value || '').trim().toLowerCase();
+      const list = document.getElementById('contacts-list');
+      const filtered = appState.contacts.filter(c =>
+        c.name.toLowerCase().includes(query) || c.address.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">لا توجد عناوين محفوظة بعد</div>`;
+      } else {
+        list.innerHTML = filtered.map(c => `
+          <div class="p-3.5 rounded-2xl bg-dark-950/90 border border-white/5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-white">${escapeHtml(c.name)}</h4>
+                <p class="text-[11px] font-mono text-emerald-400 ltr-num mt-0.5">${shortenAddress(c.address)}</p>
+                ${c.note ? `<p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(c.note)}</p>` : ''}
+              </div>
+              <button onclick="quickSendToContact('${c.address}')" class="px-3 py-1.5 rounded-xl bg-usdt-500/20 text-usdt-400 hover:bg-usdt-500/30 text-xs font-bold">إرسال ↗</button>
+            </div>
+            <div class="flex items-center gap-3 pt-1.5 border-t border-white/5 text-[11px]">
+              <button onclick="copyText('${c.address}', 'تم نسخ عنوان جهة الاتصال')" class="text-slate-400 hover:text-white">📋 نسخ</button>
+              <button onclick="editContact('${c.id}')" class="text-sky-400 hover:underline">✏️ تعديل</button>
+              <button onclick="deleteContact('${c.id}')" class="text-rose-400 hover:underline">🗑️ حذف</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Also update quick chips in Send tab
+      const quickBox = document.getElementById('send-contacts-quick');
+      const chipsBox = document.getElementById('send-contacts-chips');
+      if (appState.contacts.length > 0) {
+        quickBox.classList.remove('hidden');
+        chipsBox.innerHTML = appState.contacts.map(c => `
+          <button onclick="document.getElementById('send-to-input').value='${c.address}'" class="shrink-0 px-3 py-1.5 rounded-xl bg-dark-950 border border-white/10 hover:border-usdt-500 text-xs font-semibold text-slate-200">
+            ${escapeHtml(c.name)}
+          </button>
+        `).join('');
+      } else {
+        quickBox.classList.add('hidden');
+      }
+    }
+
+    function openContactPicker() {
+      if (appState.contacts.length === 0) {
+        showToast('دفتر العناوين فارغ، أضف عنواناً أولاً', 'info');
+        return;
+      }
+      const modal = document.getElementById('contact-picker-modal');
+      const list = document.getElementById('picker-contacts-list');
+      list.innerHTML = appState.contacts.map(c => `
+        <button onclick="selectPickedContact('${c.address}')" class="w-full text-right p-3 rounded-2xl bg-dark-950 hover:bg-dark-800 border border-white/5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-white">${escapeHtml(c.name)}</div>
+            <div class="text-[11px] font-mono text-emerald-400 ltr-num">${shortenAddress(c.address)}</div>
+          </div>
+          <span class="text-xs text-usdt-400 font-bold">اختيار</span>
+        </button>
+      `).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeContactPicker() {
+      const modal = document.getElementById('contact-picker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectPickedContact(addr) {
+      document.getElementById('send-to-input').value = addr;
+      closeContactPicker();
+    }
+
+    // =========================================================
+    // 10. TRONGRID API SETTINGS & CONNECTION TEST
+    // =========================================================
+    function toggleApiVisibility() {
+      const input = document.getElementById('trongrid-api-input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function saveTronGridApiKey() {
+      const val = document.getElementById('trongrid-api-input').value.trim();
+      if (!val) {
+        showToast('يرجى لصق مفتاح TronGrid API أولاً', 'error');
+        return;
+      }
+      appState.apiKey = val;
+      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      updateApiStatusBadge();
+      showToast('تم حفظ مفتاح TronGrid API بنجاح!', 'success');
+    }
+
+    function clearTronGridApiKey() {
+      appState.apiKey = '';
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      document.getElementById('trongrid-api-input').value = '';
+      document.getElementById('api-test-result').classList.add('hidden');
+      updateApiStatusBadge();
+      showToast('تم حذف المفتاح', 'info');
+    }
+
+    function updateApiStatusBadge() {
+      const badge = document.getElementById('api-status-badge');
+      if (appState.apiKey && appState.apiKey.length > 10) {
+        badge.textContent = 'مفعّل ✓';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        badge.textContent = 'غير مضاف';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300';
+      }
+    }
+
+    async function testTronGridConnection() {
+      const inputKey = document.getElementById('trongrid-api-input').value.trim();
+      const resultBox = document.getElementById('api-test-result');
+      const btn = document.getElementById('test-api-btn');
+
+      if (!inputKey) {
+        showToast('أدخل مفتاح API أولاً لفحصه', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري الفحص...';
+      resultBox.classList.add('hidden');
+
+      try {
+        const res = await fetch('https://api.trongrid.io/wallet/getnowblock', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'TRON-PRO-API-KEY': inputKey
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`فشل الاتصال (رمز الخطأ ${res.status}): تأكد من صحة المفتاح`);
+        }
+
+        const data = await res.json();
+        const blockNum = data?.block_header?.raw_data?.number;
+        if (!blockNum) {
+          throw new Error('استجابة غير متوقعة من خادم TronGrid');
+        }
+
+        // Auto-save valid key
+        appState.apiKey = inputKey;
+        localStorage.setItem(STORAGE_KEYS.API_KEY, inputKey);
+        updateApiStatusBadge();
+
+        resultBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        resultBox.textContent = `✅ الاتصال ناجح! رقم آخر كتلة على Mainnet: #${blockNum.toLocaleString('en-US')}`;
+        resultBox.classList.remove('hidden');
+      } catch (err) {
+        resultBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        resultBox.textContent = `❌ ${err.message}`;
+        resultBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'فحص الاتصال';
+      }
+    }
+
+    // =========================================================
+    // 11. PIN LOCK SECURITY (SHA-256)
+    // =========================================================
+    async function sha256Hex(str) {
+      const msgBuffer = new TextEncoder().encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function updatePinSettingsUI() {
+      const badge = document.getElementById('pin-status-badge');
+      const setupControls = document.getElementById('pin-setup-controls');
+      const activeControls = document.getElementById('pin-active-controls');
+      const headerLockBtn = document.getElementById('header-lock-btn');
+
+      if (appState.pinConfig && appState.pinConfig.hash) {
+        badge.textContent = `مفعّل (${appState.pinConfig.length} أرقام)`;
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        setupControls.classList.add('hidden');
+        activeControls.classList.remove('hidden');
+        headerLockBtn.classList.remove('hidden');
+        document.getElementById('pin-require-send').checked = !!appState.pinConfig.requireSend;
+        document.getElementById('pin-require-pk').checked = !!appState.pinConfig.requirePk;
+      } else {
+        badge.textContent = 'غير مفعّل';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300';
+        setupControls.classList.remove('hidden');
+        activeControls.classList.add('hidden');
+        headerLockBtn.classList.add('hidden');
+      }
+    }
+
+    function updatePinPreferences() {
+      if (!appState.pinConfig) return;
+      appState.pinConfig.requireSend = document.getElementById('pin-require-send').checked;
+      appState.pinConfig.requirePk = document.getElementById('pin-require-pk').checked;
+      localStorage.setItem(STORAGE_KEYS.PIN_CONFIG, JSON.stringify(appState.pinConfig));
+      showToast('تم تحديث إعدادات الأمان', 'success');
+    }
+
+    function startSetPin(length) {
+      pinFlow = {
+        mode: 'set_1',
+        targetLength: length,
+        buffer: '',
+        firstEntry: '',
+        onSuccess: null
+      };
+      openPinModal('تعيين رمز PIN جديد', `أدخل رمزاً مكوناً من ${length} أرقام`, true);
+    }
+
+    function lockAppNow() {
+      if (!appState.pinConfig || !appState.pinConfig.hash) return;
+      appState.isLocked = true;
+      pinFlow = {
+        mode: 'unlock',
+        targetLength: appState.pinConfig.length,
+        buffer: '',
+        firstEntry: '',
+        onSuccess: () => {
+          appState.isLocked = false;
+          closePinModal();
+        }
+      };
+      openPinModal('المحفظة مقفلة', `أدخل رمز PIN (${appState.pinConfig.length} أرقام) لفتح المحفظة`, false);
+    }
+
+    function promptPinVerification(subtitle, onSuccess) {
+      pinFlow = {
+        mode: 'verify',
+        targetLength: appState.pinConfig.length,
+        buffer: '',
+        firstEntry: '',
+        onSuccess: () => {
+          closePinModal();
+          onSuccess();
+        }
+      };
+      openPinModal('تأكيد الهوية', subtitle, true);
+    }
+
+    function disablePinSecurity() {
+      promptPinVerification('أدخل رمز PIN الحالي لإلغاء القفل', () => {
+        appState.pinConfig = null;
+        localStorage.removeItem(STORAGE_KEYS.PIN_CONFIG);
+        updatePinSettingsUI();
+        showToast('تم إلغاء الحماية برمز PIN', 'info');
+      });
+    }
+
+    function openPinModal(title, subtitle, allowCancel) {
+      document.getElementById('pin-screen-title').textContent = title;
+      document.getElementById('pin-screen-subtitle').textContent = subtitle;
+      document.getElementById('pin-error-text').textContent = '';
+      const cancelBtn = document.getElementById('pin-cancel-btn');
+      cancelBtn.style.visibility = allowCancel ? 'visible' : 'hidden';
+      renderPinDots();
+      const screen = document.getElementById('pin-lock-screen');
+      screen.classList.remove('hidden');
+      screen.classList.add('flex');
+    }
+
+    function closePinModal() {
+      const screen = document.getElementById('pin-lock-screen');
+      screen.classList.add('hidden');
+      screen.classList.remove('flex');
+    }
+
+    function cancelPinPrompt() {
+      if (pinFlow.mode === 'unlock') return;
+      pinFlow.buffer = '';
+      closePinModal();
+    }
+
+    function renderPinDots() {
+      const container = document.getElementById('pin-dots');
+      let html = '';
+      for (let i = 0; i < pinFlow.targetLength; i++) {
+        const filled = i < pinFlow.buffer.length;
+        html += `<span class="w-3.5 h-3.5 rounded-full transition-all ${filled ? 'bg-emerald-400 scale-110 shadow shadow-emerald-400/50' : 'bg-dark-700 border border-white/15'}"></span>`;
+      }
+      container.innerHTML = html;
+    }
+
+    async function pressPinKey(digit) {
+      if (pinFlow.buffer.length >= pinFlow.targetLength) return;
+      pinFlow.buffer += digit;
+      document.getElementById('pin-error-text').textContent = '';
+      renderPinDots();
+
+      if (pinFlow.buffer.length === pinFlow.targetLength) {
+        await evaluatePinBuffer();
+      }
+    }
+
+    function backspacePinKey() {
+      if (pinFlow.buffer.length === 0) return;
+      pinFlow.buffer = pinFlow.buffer.slice(0, -1);
+      renderPinDots();
+    }
+
+    async function evaluatePinBuffer() {
+      const entered = pinFlow.buffer;
+
+      if (pinFlow.mode === 'set_1') {
+        pinFlow.firstEntry = entered;
+        pinFlow.buffer = '';
+        pinFlow.mode = 'set_2';
+        document.getElementById('pin-screen-title').textContent = 'تأكيد رمز PIN';
+        document.getElementById('pin-screen-subtitle').textContent = 'أعد إدخال نفس الرمز للتأكيد';
+        renderPinDots();
+        return;
+      }
+
+      if (pinFlow.mode === 'set_2') {
+        if (entered !== pinFlow.firstEntry) {
+          pinFlow.buffer = '';
+          pinFlow.firstEntry = '';
+          pinFlow.mode = 'set_1';
+          document.getElementById('pin-screen-title').textContent = 'تعيين رمز PIN جديد';
+          document.getElementById('pin-error-text').textContent = 'الرمزان غير متطابقين، حاول مرة أخرى';
+          renderPinDots();
+          return;
+        }
+        const hash = await sha256Hex(entered);
+        appState.pinConfig = {
+          hash,
+          length: pinFlow.targetLength,
+          requireSend: true,
+          requirePk: true
+        };
+        localStorage.setItem(STORAGE_KEYS.PIN_CONFIG, JSON.stringify(appState.pinConfig));
+        closePinModal();
+        updatePinSettingsUI();
+        showToast('تم تفعيل الحماية برمز PIN بنجاح!', 'success');
+        return;
+      }
+
+      if (pinFlow.mode === 'unlock' || pinFlow.mode === 'verify') {
+        const enteredHash = await sha256Hex(entered);
+        if (enteredHash === appState.pinConfig.hash) {
+          pinFlow.buffer = '';
+          if (typeof pinFlow.onSuccess === 'function') pinFlow.onSuccess();
+        } else {
+          pinFlow.buffer = '';
+          document.getElementById('pin-error-text').textContent = 'رمز PIN غير صحيح، حاول مجدداً';
+          renderPinDots();
+        }
+      }
+    }
+
+    // =========================================================
+    // 12. PRIVATE KEY REVEAL & LOGOUT
+    // =========================================================
+    function requestRevealPrivateKey() {
+      const box = document.getElementById('pk-reveal-box');
+      if (!box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const reveal = () => {
+        document.getElementById('pk-display-text').textContent = appState.wallet.privateKey;
+        box.classList.remove('hidden');
+      };
+
+      if (appState.pinConfig && appState.pinConfig.hash && appState.pinConfig.requirePk) {
+        promptPinVerification('أدخل رمز PIN لعرض المفتاح الخاص', reveal);
+      } else {
+        reveal();
+      }
+    }
+
+    function copyPrivateKey() {
+      copyText(appState.wallet.privateKey, 'تم نسخ المفتاح الخاص — احتفظ به في مكان آمن');
+    }
+
+    function confirmLogoutWallet() {
+      if (confirm('هل تأكدت من نسخ وحفظ المفتاح الخاص (Private Key)؟ سيتم حذف المحفظة من هذا الجهاز.')) {
+        localStorage.removeItem(STORAGE_KEYS.WALLET);
+        localStorage.removeItem(STORAGE_KEYS.PIN_CONFIG);
+        appState.wallet = null;
+        appState.pinConfig = null;
+        document.getElementById('pk-reveal-box').classList.add('hidden');
+        renderAppEntry();
+      }
+    }
+
+    // =========================================================
+    // 13. NAVIGATION & UTILITIES
+    // =========================================================
+    function switchTab(tabName) {
+      const tabs = ['home', 'send', 'receive', 'contacts', 'settings'];
+      tabs.forEach(t => {
+        const screen = document.getElementById(`screen-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          screen.classList.remove('hidden');
+          nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-400 bg-emerald-500/10 transition';
+        } else {
+          screen.classList.add('hidden');
+          nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition';
+        }
+      });
+      if (tabName === 'receive') renderQRCode();
+    }
+
+    function shortenAddress(addr) {
+      if (!addr || addr.length < 12) return addr || '';
+      return `${addr.slice(0, 6)}...${addr.slice(-6)}`;
+    }
+
+    function copyWalletAddress() {
+      if (!appState.wallet) return;
+      copyText(appState.wallet.address, 'تم نسخ عنوان المحفظة (TRC20)');
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
