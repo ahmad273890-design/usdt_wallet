@@ -89,10 +89,10 @@
 </head>
 <body class="bg-dark-950 text-slate-100 select-none">
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-max px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold transition-all duration-200 flex items-center gap-2.5">
-    <span id="toast-icon">ℹ️</span>
-    <span id="toast-msg"></span>
+  <!-- Toast Notification (Fixed RTL safe centering) -->
+  <div id="toast" class="fixed top-4 left-4 right-4 mx-auto z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2.5 leading-relaxed">
+    <span id="toast-icon" class="shrink-0">ℹ️</span>
+    <span id="toast-msg" class="break-words"></span>
   </div>
 
   <!-- PIN Lock Screen Overlay -->
@@ -546,7 +546,7 @@
       shasta: {
         name: 'Shasta Testnet',
         fullHost: 'https://api.shasta.trongrid.io',
-        usdtContract: 'TG3XXyExBkPp9nwr洋', // Fallback overridden below with valid Shasta test contract
+        usdtContract: 'TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj',
         explorer: 'https://shasta.tronscan.org/#/transaction/'
       },
       mainnet: {
@@ -556,14 +556,12 @@
         explorer: 'https://tronscan.org/#/transaction/'
       }
     };
-    // Valid Shasta Testnet TRC20 USDT contract
-    NETWORK_CONFIG.shasta.usdtContract = 'TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj';
 
     // =========================================================
     // 2. APPLICATION STATE
     // =========================================================
     let appState = {
-      wallet: null, // { address, privateKey }
+      wallet: null,
       network: 'demo',
       apiKey: '',
       usdtBalance: 0,
@@ -571,13 +569,12 @@
       transactions: [],
       txFilter: 'all',
       contacts: [],
-      pinConfig: null, // { hash, length, requireSend, requirePk }
+      pinConfig: null,
       isLocked: false
     };
 
-    // PIN Flow Temporary State
     let pinFlow = {
-      mode: 'unlock', // 'unlock' | 'verify' | 'set_1' | 'set_2'
+      mode: 'unlock',
       targetLength: 4,
       buffer: '',
       firstEntry: '',
@@ -626,7 +623,6 @@
       onboardEl.classList.add('hidden');
       appEl.classList.remove('hidden');
 
-      // Populate Header & Settings
       document.getElementById('header-short-address').textContent = shortenAddress(appState.wallet.address);
       document.getElementById('receive-full-address').textContent = appState.wallet.address;
       document.getElementById('network-select').value = appState.network;
@@ -638,7 +634,6 @@
       renderQRCode();
       renderContacts();
 
-      // Lock on startup if PIN is enabled
       if (appState.pinConfig && appState.pinConfig.hash) {
         lockAppNow();
       }
@@ -655,7 +650,7 @@
       const icon = document.getElementById('toast-icon');
       const text = document.getElementById('toast-msg');
 
-      toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] w-max px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold flex items-center gap-2 animate-fade';
+      toast.className = 'fixed top-4 left-4 right-4 mx-auto z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 leading-relaxed animate-fade';
       if (type === 'success') {
         toast.classList.add('bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200');
         icon.textContent = '✅';
@@ -671,7 +666,7 @@
       toast.classList.remove('hidden');
 
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
     }
 
     // =========================================================
@@ -776,7 +771,7 @@
     }
 
     // =========================================================
-    // 6. TRONWEB INSTANCE & NETWORK MANAGEMENT
+    // 6. TRONGRID REST API & NETWORK MANAGEMENT
     // =========================================================
     function getTronWebInstance() {
       const cfg = NETWORK_CONFIG[appState.network];
@@ -793,6 +788,14 @@
     function changeNetwork(net) {
       appState.network = net;
       localStorage.setItem(STORAGE_KEYS.NETWORK, net);
+
+      // Reset displayed balances immediately so previous network numbers do not linger
+      appState.usdtBalance = 0;
+      appState.trxBalance = 0;
+      appState.transactions = [];
+      updateBalanceUI();
+      renderTransactions();
+
       updateNetworkBadge();
       refreshBalances(true);
     }
@@ -828,26 +831,50 @@
           return;
         }
 
-        const tw = getTronWebInstance();
         const cfg = NETWORK_CONFIG[appState.network];
+        const headers = { 'Accept': 'application/json' };
+        if (appState.apiKey && appState.apiKey.trim()) {
+          headers['TRON-PRO-API-KEY'] = appState.apiKey.trim();
+        }
 
-        // 1. Fetch TRX Balance
-        const sunBalance = await tw.trx.getBalance(appState.wallet.address);
-        appState.trxBalance = Number(tw.fromSun(sunBalance));
+        // Direct TronGrid REST API call (works reliably even for brand-new unactivated accounts)
+        const accRes = await fetch(`${cfg.fullHost}/v1/accounts/${appState.wallet.address}`, { headers });
+        if (!accRes.ok) {
+          throw new Error(`خطأ من الشبكة (${accRes.status}): تأكد من مفتاح API أو الاتصال`);
+        }
 
-        // 2. Fetch USDT TRC20 Balance
-        const contract = await tw.contract().at(cfg.usdtContract);
-        const rawUsdt = await contract.balanceOf(appState.wallet.address).call();
-        const usdtUnits = typeof rawUsdt === 'object' && rawUsdt._hex ? parseInt(rawUsdt._hex, 16) : Number(rawUsdt.toString());
-        appState.usdtBalance = usdtUnits / 1e6;
+        const accJson = await accRes.json();
+        if (!accJson || accJson.success === false) {
+          throw new Error('استجابة غير صالحة من خادم TronGrid');
+        }
+
+        if (!Array.isArray(accJson.data) || accJson.data.length === 0) {
+          // Brand-new address with zero on-chain activity yet
+          appState.trxBalance = 0;
+          appState.usdtBalance = 0;
+        } else {
+          const accData = accJson.data[0];
+          appState.trxBalance = Number(accData.balance || 0) / 1e6;
+
+          let foundUsdt = 0;
+          if (Array.isArray(accData.trc20)) {
+            for (const tokenObj of accData.trc20) {
+              if (tokenObj && Object.prototype.hasOwnProperty.call(tokenObj, cfg.usdtContract)) {
+                foundUsdt = Number(tokenObj[cfg.usdtContract] || 0) / 1e6;
+                break;
+              }
+            }
+          }
+          appState.usdtBalance = foundUsdt;
+        }
 
         updateBalanceUI();
         await fetchRealTransactions(cfg);
 
-        if (notify) showToast('تم تحديث الأرصدة من البلوكتشين', 'success');
+        if (notify) showToast(`تم الاتصال وتحديث الرصيد على ${cfg.name}`, 'success');
       } catch (err) {
         console.error(err);
-        if (notify) showToast('تعذر جلب البيانات: تأكد من مفتاح TronGrid API أو الاتصال', 'error');
+        if (notify) showToast(err.message || 'تعذر الاتصال بخادم TronGrid', 'error');
       } finally {
         icon.classList.remove('animate-spin');
       }
@@ -855,8 +882,10 @@
 
     async function fetchRealTransactions(cfg) {
       try {
-        const headers = {};
-        if (appState.apiKey) headers['TRON-PRO-API-KEY'] = appState.apiKey.trim();
+        const headers = { 'Accept': 'application/json' };
+        if (appState.apiKey && appState.apiKey.trim()) {
+          headers['TRON-PRO-API-KEY'] = appState.apiKey.trim();
+        }
         const url = `${cfg.fullHost}/v1/accounts/${appState.wallet.address}/transactions/trc20?limit=25&contract_address=${cfg.usdtContract}`;
         const res = await fetch(url, { headers });
         if (!res.ok) return;
@@ -963,8 +992,8 @@
         const contract = await tw.contract().at(cfg.usdtContract);
         const amountSun = Math.round(amount * 1e6);
 
-        const txId = await contract.transfer(toAddr, amountSun).send({
-          feeLimit: 40000000 // 40 TRX max fee limit
+        await contract.transfer(toAddr, amountSun).send({
+          feeLimit: 40000000
         });
 
         document.getElementById('send-to-input').value = '';
@@ -1167,7 +1196,6 @@
         `).join('');
       }
 
-      // Also update quick chips in Send tab
       const quickBox = document.getElementById('send-contacts-quick');
       const chipsBox = document.getElementById('send-contacts-chips');
       if (appState.contacts.length > 0) {
@@ -1286,7 +1314,6 @@
           throw new Error('استجابة غير متوقعة من خادم TronGrid');
         }
 
-        // Auto-save valid key
         appState.apiKey = inputKey;
         localStorage.setItem(STORAGE_KEYS.API_KEY, inputKey);
         updateApiStatusBadge();
