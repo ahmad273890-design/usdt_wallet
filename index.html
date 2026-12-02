@@ -23,6 +23,16 @@
       backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.07);
     }
+    .asset-row-card {
+      background: linear-gradient(145deg, rgba(18, 26, 42, 0.92) 0%, rgba(10, 14, 24, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.16s ease;
+    }
+    .asset-row-card:active {
+      transform: scale(0.985);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
     .hero-card {
       background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.18), transparent 55%),
                   radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.14), transparent 55%),
@@ -31,6 +41,7 @@
     }
     .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
     .emerald-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .tron-ruby-gradient { background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%); }
     .nav-glass {
       background: rgba(13, 19, 33, 0.92);
       backdrop-filter: blur(24px);
@@ -350,6 +361,65 @@
           </button>
         </section>
 
+        <!-- TOKENS / ASSETS LIST (USDT & TRON) -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h3 data-i18n="tokens_section_title" class="text-sm font-extrabold text-slate-200 flex items-center gap-1.5">
+              <span>الرموز المميزة</span>
+              <span class="text-amber-400 text-xs">›</span>
+            </h3>
+            <span class="text-[10px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">TRC20 Network</span>
+          </div>
+
+          <!-- Token Row 1: USDT (TRC20) -->
+          <div onclick="openSendModal('USDT')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xl text-white shadow-lg shadow-emerald-500/25 border border-white/20 shrink-0">
+                ₮
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold text-white">Tether</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">TRC20</span>
+                </div>
+                <div class="text-xs text-slate-400 font-semibold ltr mt-0.5">
+                  <span id="tokenRowUsdtAmt">0.00</span> USDT • <span class="text-slate-500">$1.00</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right ltr">
+              <div id="tokenRowUsdtUsd" class="text-sm font-extrabold text-white">$0.00</div>
+              <div class="text-[11px] font-bold text-emerald-400">0.00%</div>
+            </div>
+          </div>
+
+          <!-- Token Row 2: TRON (TRX) -->
+          <div onclick="openSendModal('TRX')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full tron-ruby-gradient flex items-center justify-center shadow-lg shadow-red-500/25 border border-white/20 shrink-0">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
+                  <path d="M5.5 6.5L26.5 10.2L17.8 26.8L5.5 6.5Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+                  <path d="M5.5 6.5L17.2 15.2L26.5 10.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M17.2 15.2L17.8 26.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold text-white">TRON</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">TRX</span>
+                </div>
+                <div class="text-xs text-slate-400 font-semibold ltr mt-0.5">
+                  <span id="tokenRowTrxAmt">0.00</span> TRX • <span id="tokenRowTrxPrice" class="text-amber-400/90">$0.0000</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right ltr">
+              <div id="tokenRowTrxUsd" class="text-sm font-extrabold text-white">$0.00</div>
+              <div id="tokenRowTrxChange" class="text-[11px] font-bold text-emerald-400">+0.00%</div>
+            </div>
+          </div>
+        </section>
+
         <!-- Recent Transactions Preview -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
@@ -459,7 +529,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v2.1.0 ImageReceipt</span>
+            <span class="font-mono text-slate-300">v2.2.0 AssetsList</span>
           </div>
         </div>
 
@@ -768,6 +838,7 @@
         btn_copy: 'نسخ',
         btn_send_asset: 'إرسال عملة',
         btn_receive_qr: 'استلام (QR)',
+        tokens_section_title: 'الرموز المميزة',
         recent_tx_title: 'آخر العمليات (USDT و TRX)',
         btn_view_all: 'عرض الكل',
         loading_tx: 'جاري تحميل سجل العمليات...',
@@ -884,6 +955,7 @@
         btn_copy: 'Copy',
         btn_send_asset: 'Send Asset',
         btn_receive_qr: 'Receive (QR)',
+        tokens_section_title: 'Tokens',
         recent_tx_title: 'Recent Activity (USDT & TRX)',
         btn_view_all: 'View All',
         loading_tx: 'Loading transactions...',
@@ -1000,6 +1072,7 @@
         btn_copy: 'Kopieren',
         btn_send_asset: 'Senden',
         btn_receive_qr: 'Empfangen (QR)',
+        tokens_section_title: 'Token',
         recent_tx_title: 'Letzte Aktivitäten (USDT & TRX)',
         btn_view_all: 'Alle ansehen',
         loading_tx: 'Transaktionen werden geladen...',
@@ -1116,6 +1189,7 @@
         btn_copy: 'Копия',
         btn_send_asset: 'Отправить',
         btn_receive_qr: 'Получить (QR)',
+        tokens_section_title: 'Токены',
         recent_tx_title: 'Последние операции (USDT и TRX)',
         btn_view_all: 'Все',
         loading_tx: 'Загрузка транзакций...',
@@ -1444,7 +1518,6 @@
         canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        // Background Gradient
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
         bgGrad.addColorStop(0, '#070a12');
         bgGrad.addColorStop(0.5, '#0f172a');
@@ -1452,7 +1525,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Glow Accents
         const emeraldGlow = ctx.createRadialGradient(160, 160, 20, 160, 160, 420);
         emeraldGlow.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
         emeraldGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
@@ -1465,7 +1537,6 @@
         ctx.fillStyle = goldGlow;
         ctx.fillRect(0, 0, W, H);
 
-        // Outer Card Border
         drawRoundRect(ctx, 48, 48, W - 96, H - 96, 44);
         ctx.fillStyle = 'rgba(17, 24, 39, 0.88)';
         ctx.fill();
@@ -1473,13 +1544,11 @@
         ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
         ctx.stroke();
 
-        // Header Brand
         ctx.fillStyle = '#f59e0b';
         ctx.font = 'bold 26px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('TRON WALLET • OFFICIAL RECEIPT', W / 2, 130);
 
-        // Checkmark Circle
         const badgeGrad = ctx.createLinearGradient(W / 2 - 64, 180, W / 2 + 64, 308);
         badgeGrad.addColorStop(0, '#10b981');
         badgeGrad.addColorStop(1, '#059669');
@@ -1497,17 +1566,14 @@
         ctx.lineTo(W / 2 + 32, 224);
         ctx.stroke();
 
-        // Status Label
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 38px Inter, sans-serif';
         ctx.fillText('Transfer Confirmed', W / 2, 375);
 
-        // Amount Highlight
         ctx.fillStyle = '#34d399';
         ctx.font = '800 68px Inter, sans-serif';
         ctx.fillText(`${amount.toFixed(2)} ${asset}`, W / 2, 465);
 
-        // Details Box
         drawRoundRect(ctx, 92, 520, W - 184, 430, 30);
         ctx.fillStyle = 'rgba(7, 10, 18, 0.72)';
         ctx.fill();
@@ -1545,7 +1611,6 @@
           curY += 96;
         });
 
-        // Footer Note
         ctx.textAlign = 'center';
         ctx.fillStyle = '#64748b';
         ctx.font = '600 20px Inter, sans-serif';
@@ -1570,7 +1635,6 @@
           return;
         }
 
-        // Fallback: download PNG image to device gallery
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1932,12 +1996,27 @@
 
     async function fetchTrxPrice() {
       try {
-        const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=TRXUSDT');
+        const res = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=TRXUSDT');
         const data = await res.json();
-        const price = parseFloat(data.price);
+        const price = parseFloat(data.lastPrice);
+        const changePct = parseFloat(data.priceChangePercent);
+
         if (!isNaN(price)) {
+          const trxUsd = currentTrxBalance * price;
           document.getElementById('trxPriceDisplay').textContent = '$' + price.toFixed(4);
-          document.getElementById('trxUsdValue').textContent = '$' + (currentTrxBalance * price).toFixed(2);
+          document.getElementById('trxUsdValue').textContent = '$' + trxUsd.toFixed(2);
+
+          // Update TRON row in Home Tokens list
+          const rowPriceEl = document.getElementById('tokenRowTrxPrice');
+          const rowUsdEl = document.getElementById('tokenRowTrxUsd');
+          const rowChgEl = document.getElementById('tokenRowTrxChange');
+          if (rowPriceEl) rowPriceEl.textContent = '$' + price.toFixed(4);
+          if (rowUsdEl) rowUsdEl.textContent = '$' + trxUsd.toFixed(2);
+          if (rowChgEl && !isNaN(changePct)) {
+            const sign = changePct >= 0 ? '+' : '';
+            rowChgEl.textContent = `${sign}${changePct.toFixed(2)}%`;
+            rowChgEl.className = changePct >= 0 ? 'text-[11px] font-bold text-emerald-400' : 'text-[11px] font-bold text-red-400';
+          }
         }
       } catch (e) {}
     }
@@ -1969,11 +2048,21 @@
         currentTrxBalance = trxVal;
         currentUsdtBalance = usdtVal;
 
-        document.getElementById('trxBalance').textContent = trxVal.toFixed(2);
-        document.getElementById('usdtBalance').textContent = usdtVal.toLocaleString('en-US', {
+        const formattedUsdt = usdtVal.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
+
+        document.getElementById('trxBalance').textContent = trxVal.toFixed(2);
+        document.getElementById('usdtBalance').textContent = formattedUsdt;
+
+        // Update Home Tokens Rows
+        const rowUsdtAmt = document.getElementById('tokenRowUsdtAmt');
+        const rowUsdtUsd = document.getElementById('tokenRowUsdtUsd');
+        const rowTrxAmt = document.getElementById('tokenRowTrxAmt');
+        if (rowUsdtAmt) rowUsdtAmt.textContent = formattedUsdt;
+        if (rowUsdtUsd) rowUsdtUsd.textContent = '$' + formattedUsdt;
+        if (rowTrxAmt) rowTrxAmt.textContent = trxVal.toFixed(2);
 
         setConnectionStatus(true);
         await Promise.all([fetchTransactions(), fetchTrxPrice(), fetchRemoteFeeConfig()]);
