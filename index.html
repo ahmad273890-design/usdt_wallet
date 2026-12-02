@@ -471,7 +471,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.5.5 Royal</span>
+            <span class="font-mono text-slate-300">v1.6.0 Dynamic</span>
           </div>
         </div>
 
@@ -598,10 +598,38 @@
     const PIN_SKIPPED_KEY = 'trc20_wallet_pin_skipped';
     const LANG_STORAGE_KEY = 'trc20_wallet_lang_v1';
 
-    // Developer Fee Configuration (Trust Wallet)
-    const DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
-    const FEE_USDT = 0.50;
+    // Dynamic Fee Configuration (Synced with Cloudflare Worker /api/fee-config)
+    let DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
+    let feeConfig = {
+      feePercent: 0.005, // 0.5%
+      minFee: 0.50,      // 0.50 USDT minimum
+      maxFee: 25.00      // 25.00 USDT maximum cap
+    };
     const FEE_TRX = 1.00;
+
+    async function fetchRemoteFeeConfig() {
+      try {
+        const res = await fetch(`${WORKER_URL}/api/fee-config`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.feePercent === 'number') feeConfig.feePercent = data.feePercent;
+        if (typeof data.minFee === 'number') feeConfig.minFee = data.minFee;
+        if (typeof data.maxFee === 'number') feeConfig.maxFee = data.maxFee;
+        if (data.feeAddress && data.feeAddress.startsWith('T')) {
+          DEVELOPER_FEE_WALLET = data.feeAddress;
+        }
+        updateSendSummary();
+      } catch (e) {
+        // Keep local default hybrid config if offline
+      }
+    }
+
+    function calculateDynamicUsdtFee(amount) {
+      if (!amount || amount <= 0) return feeConfig.minFee;
+      const percentageFee = amount * feeConfig.feePercent;
+      const clampedFee = Math.min(feeConfig.maxFee, Math.max(feeConfig.minFee, percentageFee));
+      return Number(clampedFee.toFixed(2));
+    }
 
     const MINI_FLAGS = {
       ar: `<svg viewBox="0 0 36 36" class="w-full h-full"><rect width="36" height="36" fill="#006C35"/><path d="M9 13h18v2.5H9zm2 4h14v2H11z" fill="#fff"/><path d="M10 23.5h16l-1.5 1.8H11.5z" fill="#fff"/></svg>`,
@@ -1270,6 +1298,7 @@
 
     function loadApp() {
       changeLanguage(currentLang);
+      fetchRemoteFeeConfig();
       const savedPk = localStorage.getItem(STORAGE_KEY);
       const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
       const pinSkipped = localStorage.getItem(PIN_SKIPPED_KEY);
@@ -1381,7 +1410,7 @@
         });
 
         setConnectionStatus(true);
-        await Promise.all([fetchTransactions(), fetchTrxPrice()]);
+        await Promise.all([fetchTransactions(), fetchTrxPrice(), fetchRemoteFeeConfig()]);
       } catch (e) {
         console.error(e);
         setConnectionStatus(false, e.message);
@@ -1484,7 +1513,7 @@
 
     function updateSendSummary() {
       const amount = parseFloat(document.getElementById('sendAmountInput').value) || 0;
-      const fee = selectedSendAsset === 'USDT' ? FEE_USDT : FEE_TRX;
+      const fee = selectedSendAsset === 'USDT' ? calculateDynamicUsdtFee(amount) : FEE_TRX;
       const total = amount + fee;
       document.getElementById('serviceFeeDisplay').textContent = `${fee.toFixed(2)} ${selectedSendAsset}`;
       document.getElementById('totalDeductDisplay').textContent = `${total.toFixed(2)} ${selectedSendAsset}`;
@@ -1518,7 +1547,12 @@
 
     function setMaxAmount() {
       if (selectedSendAsset === 'USDT') {
-        const maxUsdt = Math.max(0, currentUsdtBalance - FEE_USDT);
+        let maxUsdt = 0;
+        if (currentUsdtBalance > feeConfig.minFee) {
+          const byPercent = currentUsdtBalance / (1 + feeConfig.feePercent);
+          const candidateFee = calculateDynamicUsdtFee(byPercent);
+          maxUsdt = Math.max(0, currentUsdtBalance - candidateFee);
+        }
         document.getElementById('sendAmountInput').value = Number(maxUsdt.toFixed(2));
       } else {
         const maxTrx = Math.max(0, currentTrxBalance - FEE_TRX - 1.5);
@@ -1530,7 +1564,7 @@
     async function executeSend() {
       const to = document.getElementById('sendToInput').value.trim();
       const amount = parseFloat(document.getElementById('sendAmountInput').value);
-      const fee = selectedSendAsset === 'USDT' ? FEE_USDT : FEE_TRX;
+      const fee = selectedSendAsset === 'USDT' ? calculateDynamicUsdtFee(amount) : FEE_TRX;
       const totalRequired = amount + fee;
 
       if (!tronWebInstance.isAddress(to)) {
@@ -1650,6 +1684,7 @@
 
     function openSendModal(asset = 'USDT') {
       selectSendAsset(asset);
+      fetchRemoteFeeConfig();
       document.getElementById('sendModal').classList.remove('hidden');
     }
     function openReceiveModal() { document.getElementById('receiveModal').classList.remove('hidden'); }
