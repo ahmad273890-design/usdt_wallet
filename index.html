@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070a12" />
-  <title>محفظة USDT & TRX | شبكة TRON</title>
+  <title>TRON Wallet | USDT & TRX</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.2/dist/TronWeb.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
-    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { font-family: 'Cairo', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background-color: #070a12; color: #f8fafc; overflow-x: hidden; }
     .glass-card {
       background: linear-gradient(145deg, rgba(17, 24, 39, 0.88) 0%, rgba(11, 15, 25, 0.94) 100%);
@@ -39,9 +39,69 @@
     .ltr { direction: ltr; unicode-bidi: embed; }
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.25s ease-in-out 2; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-md mx-auto relative pb-28">
+
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pinOverlay" class="hidden fixed inset-0 bg-[#070a12]/98 backdrop-blur-2xl z-50 flex flex-col items-center justify-between p-6">
+    <div class="w-full flex justify-between items-center pt-2">
+      <span class="text-xs font-bold text-slate-400">TRON Wallet Security</span>
+      <select id="pinLangSelect" onchange="changeLanguage(this.value)" class="bg-slate-900 border border-white/10 text-xs text-slate-200 rounded-xl px-2.5 py-1 focus:outline-none">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="ru">Русский</option>
+      </select>
+    </div>
+
+    <div class="text-center space-y-5 my-auto w-full max-w-xs">
+      <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-white shadow-xl shadow-emerald-500/25">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+
+      <div class="space-y-1">
+        <h2 id="pinTitle" class="text-lg font-extrabold text-white">أدخل رمز الحماية (PIN)</h2>
+        <p id="pinSubtitle" class="text-xs text-slate-400">أدخل الرمز المكون من 4 أرقام للمتابعة</p>
+      </div>
+
+      <!-- 4 PIN Dots -->
+      <div id="pinDotsContainer" class="flex items-center justify-center gap-4 py-2 ltr">
+        <span id="dot-0" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
+        <span id="dot-1" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
+        <span id="dot-2" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
+        <span id="dot-3" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
+      </div>
+
+      <!-- Keypad -->
+      <div class="grid grid-cols-3 gap-3 pt-2 ltr">
+        <button onclick="pressPinKey('1')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">1</button>
+        <button onclick="pressPinKey('2')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">2</button>
+        <button onclick="pressPinKey('3')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">3</button>
+        <button onclick="pressPinKey('4')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">4</button>
+        <button onclick="pressPinKey('5')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">5</button>
+        <button onclick="pressPinKey('6')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">6</button>
+        <button onclick="pressPinKey('7')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">7</button>
+        <button onclick="pressPinKey('8')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">8</button>
+        <button onclick="pressPinKey('9')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">9</button>
+        <button id="pinCancelBtn" onclick="cancelPinOverlay()" class="h-14 rounded-2xl text-xs font-bold text-slate-400 hover:text-white active:scale-95 transition">إلغاء</button>
+        <button onclick="pressPinKey('0')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">0</button>
+        <button onclick="deletePinDigit()" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-base font-bold text-amber-400 active:scale-95 transition">⌫</button>
+      </div>
+    </div>
+
+    <div class="pb-2">
+      <button id="pinSkipSetupBtn" onclick="skipInitialPinSetup()" class="hidden text-xs text-slate-400 underline">تخطي إعداد القفل حالياً</button>
+    </div>
+  </div>
 
   <!-- Top Header -->
   <header class="px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-[#070a12]/85 backdrop-blur-md">
@@ -50,7 +110,7 @@
         ₮
       </div>
       <div>
-        <h1 class="text-base font-extrabold leading-tight tracking-tight">محفظة TRON</h1>
+        <h1 data-i18n="app_title" class="text-base font-extrabold leading-tight tracking-tight">محفظة TRON</h1>
         <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           USDT (TRC20) & TRX
@@ -59,8 +119,14 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <select id="headerLangSelect" onchange="changeLanguage(this.value)" class="bg-slate-900/90 border border-white/10 text-[11px] font-bold text-slate-200 rounded-full px-2.5 py-1 focus:outline-none">
+        <option value="ar">AR</option>
+        <option value="en">EN</option>
+        <option value="de">DE</option>
+        <option value="ru">RU</option>
+      </select>
       <span id="networkBadge" class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-bold text-amber-400">
-        جاري الفحص...
+        ...
       </span>
     </div>
   </header>
@@ -74,21 +140,21 @@
         ₮
       </div>
       <div class="space-y-1.5">
-        <h2 class="text-xl font-extrabold">مرحباً بك في محفظة TRC20</h2>
-        <p class="text-xs text-slate-400 leading-relaxed">أنشئ محفظة جديدة فوراً أو استورد محفظتك الحالية باستخدام المفتاح الخاص (Private Key).</p>
+        <h2 data-i18n="welcome_title" class="text-xl font-extrabold">مرحباً بك في محفظة TRC20</h2>
+        <p data-i18n="welcome_desc" class="text-xs text-slate-400 leading-relaxed">أنشئ محفظة جديدة فوراً أو استورد محفظتك الحالية باستخدام المفتاح الخاص (Private Key).</p>
       </div>
       <div class="space-y-3 pt-2">
-        <button onclick="createNewWallet()" class="w-full py-3.5 rounded-2xl emerald-gradient font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
+        <button onclick="createNewWallet()" data-i18n="btn_create_wallet" class="w-full py-3.5 rounded-2xl emerald-gradient font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
           + إنشاء محفظة جديدة
         </button>
-        <button onclick="showImportBox()" class="w-full py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 font-bold text-sm active:scale-[0.98] transition">
+        <button onclick="showImportBox()" data-i18n="btn_import_wallet" class="w-full py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 font-bold text-sm active:scale-[0.98] transition">
           استيراد محفظة عبر المفتاح الخاص
         </button>
       </div>
-      <div id="importBox" class="hidden space-y-3 pt-2 text-right">
-        <label class="text-xs text-slate-300 font-semibold block">أدخل المفتاح الخاص (64 حرفاً):</label>
-        <input id="importKeyInput" type="password" placeholder="أدخل Private Key هنا..." class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs ltr focus:outline-none focus:border-emerald-500" />
-        <button onclick="importWallet()" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm">
+      <div id="importBox" class="hidden space-y-3 pt-2">
+        <label data-i18n="label_enter_pk" class="text-xs text-slate-300 font-semibold block">أدخل المفتاح الخاص (64 حرفاً):</label>
+        <input id="importKeyInput" type="password" placeholder="Private Key..." class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs ltr focus:outline-none focus:border-emerald-500" />
+        <button onclick="importWallet()" data-i18n="btn_confirm_import" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm">
           تأكيد الاستيراد
         </button>
       </div>
@@ -101,17 +167,17 @@
       <div id="tab-wallet" class="space-y-5">
         <section class="hero-card rounded-3xl p-5 relative overflow-hidden shadow-2xl">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs text-slate-400 font-semibold">إجمالي رصيد USDT المتاح</span>
+            <span data-i18n="total_usdt_label" class="text-xs text-slate-400 font-semibold">إجمالي رصيد USDT المتاح</span>
             <button onclick="refreshBalances()" class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-emerald-400 flex items-center gap-1.5 font-bold active:scale-95 transition">
               <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              تحديث
+              <span data-i18n="btn_refresh">تحديث</span>
             </button>
           </div>
 
-          <div class="flex items-baseline gap-2 my-2.5">
-            <span id="usdtBalance" class="text-4xl font-extrabold tracking-tight ltr text-white">0.00</span>
+          <div class="flex items-baseline gap-2 my-2.5 ltr">
+            <span id="usdtBalance" class="text-4xl font-extrabold tracking-tight text-white">0.00</span>
             <span class="text-sm font-extrabold text-emerald-400">USDT</span>
           </div>
 
@@ -119,11 +185,11 @@
           <div class="flex items-center justify-between pt-3.5 mt-3 border-t border-white/10 text-xs">
             <span class="text-slate-300 flex items-center gap-1.5 font-semibold">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              رصيد ترون (TRX / الرسوم):
+              <span data-i18n="trx_gas_label">رصيد ترون (TRX / الرسوم):</span>
             </span>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
-              <button onclick="openSendModal('TRX')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold hover:bg-amber-500/25 transition">
+              <button onclick="openSendModal('TRX')" data-i18n="btn_send_short" class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold hover:bg-amber-500/25 transition">
                 إرسال
               </button>
             </div>
@@ -132,10 +198,10 @@
           <!-- Address Pill -->
           <div onclick="copyAddress()" class="mt-4 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-2 overflow-hidden">
-              <span class="text-[11px] text-slate-400 shrink-0">عنوانك الموحد:</span>
+              <span data-i18n="unified_addr_label" class="text-[11px] text-slate-400 shrink-0">عنوانك الموحد:</span>
               <span id="walletAddressShort" class="text-xs font-mono text-slate-200 truncate ltr">T...</span>
             </div>
-            <span class="text-[11px] text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg">نسخ</span>
+            <span data-i18n="btn_copy" class="text-[11px] text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg">نسخ</span>
           </div>
         </section>
 
@@ -145,24 +211,24 @@
             <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
-            إرسال عملة
+            <span data-i18n="btn_send_asset">إرسال عملة</span>
           </button>
           <button onclick="openReceiveModal()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
             <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
-            استلام (QR)
+            <span data-i18n="btn_receive_qr">استلام (QR)</span>
           </button>
         </section>
 
         <!-- Recent Transactions Preview -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-200">آخر العمليات (USDT و TRX)</h3>
-            <button onclick="switchTab('activity')" class="text-[11px] text-amber-400 font-bold">عرض الكل ←</button>
+            <h3 data-i18n="recent_tx_title" class="text-sm font-extrabold text-slate-200">آخر العمليات (USDT و TRX)</h3>
+            <button onclick="switchTab('activity')" data-i18n="btn_view_all" class="text-[11px] text-amber-400 font-bold">عرض الكل</button>
           </div>
           <div id="txListHome" class="space-y-2.5">
-            <div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
+            <div data-i18n="loading_tx" class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
               جاري تحميل سجل العمليات...
             </div>
           </div>
@@ -173,22 +239,22 @@
       <div id="tab-activity" class="hidden space-y-4">
         <div class="glass-card rounded-3xl p-4 flex items-center justify-between">
           <div>
-            <span class="text-[11px] text-slate-400 block">سعر عملة TRON (TRX)</span>
+            <span data-i18n="trx_price_label" class="text-[11px] text-slate-400 block">سعر عملة TRON (TRX)</span>
             <span id="trxPriceDisplay" class="text-lg font-extrabold text-amber-400 ltr">$0.0000</span>
           </div>
-          <div class="text-left">
-            <span class="text-[11px] text-slate-400 block">قيمة رصيدك من TRX</span>
+          <div>
+            <span data-i18n="trx_usd_val_label" class="text-[11px] text-slate-400 block">قيمة رصيدك من TRX</span>
             <span id="trxUsdValue" class="text-sm font-bold text-slate-200 ltr">$0.00</span>
           </div>
         </div>
 
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-200">سجل المعاملات الكامل</h3>
-          <button onclick="refreshBalances()" class="text-xs text-emerald-400 font-bold">تحديث السجل</button>
+          <h3 data-i18n="full_tx_title" class="text-sm font-extrabold text-slate-200">سجل المعاملات الكامل</h3>
+          <button onclick="refreshBalances()" data-i18n="btn_refresh_log" class="text-xs text-emerald-400 font-bold">تحديث السجل</button>
         </div>
 
         <div id="txListFull" class="space-y-2.5">
-          <div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
+          <div data-i18n="loading_tx" class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
             جاري تحميل السجل...
           </div>
         </div>
@@ -196,49 +262,80 @@
 
       <!-- TAB 3: SETTINGS & SECURITY -->
       <div id="tab-settings" class="hidden space-y-4">
+        <!-- Language & PIN Security Card -->
+        <div class="glass-card rounded-3xl p-5 space-y-4">
+          <h3 data-i18n="sec_lang_title" class="text-sm font-extrabold text-slate-200">الأمان واللغة</h3>
+
+          <div class="flex items-center justify-between py-2 border-b border-white/5 text-xs">
+            <span data-i18n="settings_lang_label" class="text-slate-300 font-semibold">لغة التطبيق (Language)</span>
+            <select id="settingsLangSelect" onchange="changeLanguage(this.value)" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-xl px-3 py-1.5 focus:outline-none">
+              <option value="ar">العربية (Arabic)</option>
+              <option value="en">English</option>
+              <option value="de">Deutsch (German)</option>
+              <option value="ru">Русский (Russian)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between py-2 text-xs">
+            <div>
+              <span data-i18n="settings_pin_label" class="text-slate-300 font-semibold block">قفل الحماية (PIN Lock)</span>
+              <span id="pinStatusBadge" class="text-[11px] text-emerald-400 font-bold">مفعّل</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="startSetPinFlow()" data-i18n="btn_change_pin" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 font-bold text-[11px]">
+                تعيين / تغيير
+              </button>
+              <button id="disablePinBtn" onclick="disablePinLock()" data-i18n="btn_disable_pin" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold text-[11px]">
+                إيقاف
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Private Key Backup Card -->
         <div class="glass-card rounded-3xl p-5 space-y-4">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
             </div>
             <div>
-              <h3 class="text-sm font-extrabold">النسخ الاحتياطي والمفتاح الخاص</h3>
-              <p class="text-[11px] text-slate-400">احفظ المفتاح الخاص لاستعادة أموالك في أي وقت</p>
+              <h3 data-i18n="backup_title" class="text-sm font-extrabold">النسخ الاحتياطي والمفتاح الخاص</h3>
+              <p data-i18n="backup_desc" class="text-[11px] text-slate-400">احفظ المفتاح الخاص لاستعادة أموالك في أي وقت</p>
             </div>
           </div>
 
           <div class="bg-black/50 p-3.5 rounded-2xl border border-white/10 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] text-slate-400">المفتاح الخاص (Private Key):</span>
-              <button onclick="togglePrivateKeyVisibility()" id="togglePkBtn" class="text-[11px] text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10">إظهار</button>
+              <span data-i18n="pk_label" class="text-[11px] text-slate-400">المفتاح الخاص (Private Key):</span>
+              <button onclick="requestRevealPrivateKey()" id="togglePkBtn" data-i18n="btn_show" class="text-[11px] text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10">إظهار</button>
             </div>
             <p id="privateKeyDisplay" class="text-xs font-mono break-all text-slate-500 ltr select-all">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
           </div>
 
-          <button onclick="copyPrivateKey()" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
+          <button onclick="requestCopyPrivateKey()" data-i18n="btn_copy_pk" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
             نسخ المفتاح الخاص للحفظ
           </button>
         </div>
 
         <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
-          <h4 class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
+          <h4 data-i18n="info_title" class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
           <div class="flex justify-between py-2 border-b border-white/5">
-            <span class="text-slate-400">العملات المدعومة</span>
+            <span data-i18n="supported_assets" class="text-slate-400">العملات المدعومة</span>
             <span class="font-bold text-emerald-400">USDT (TRC20) & TRX</span>
           </div>
           <div class="flex justify-between py-2 border-b border-white/5">
-            <span class="text-slate-400">حالة الخادم الوسيط</span>
-            <span id="proxyStatusText" class="font-bold text-amber-400">جاري الفحص...</span>
+            <span data-i18n="proxy_status" class="text-slate-400">حالة الخادم الوسيط</span>
+            <span id="proxyStatusText" class="font-bold text-amber-400">...</span>
           </div>
           <div class="flex justify-between py-2">
-            <span class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.4.0 Pro</span>
+            <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
+            <span class="font-mono text-slate-300">v1.5.0 Pro</span>
           </div>
         </div>
 
-        <button onclick="logoutWallet()" class="w-full py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-extrabold text-xs active:scale-[0.98] transition">
+        <button onclick="logoutWallet()" data-i18n="btn_logout" class="w-full py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-extrabold text-xs active:scale-[0.98] transition">
           تسجيل الخروج وحذف المحفظة من هذا الجهاز
         </button>
       </div>
@@ -253,14 +350,14 @@
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
         </svg>
-        <span class="text-[11px] font-extrabold">المحفظة</span>
+        <span data-i18n="nav_wallet" class="text-[11px] font-extrabold">المحفظة</span>
       </button>
 
       <button onclick="switchTab('activity')" id="nav-activity" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-200 transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
         </svg>
-        <span class="text-[11px] font-bold">السجل والأسعار</span>
+        <span data-i18n="nav_activity" class="text-[11px] font-bold">السجل والأسعار</span>
       </button>
 
       <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-200 transition">
@@ -268,7 +365,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span class="text-[11px] font-bold">الإعدادات</span>
+        <span data-i18n="nav_settings" class="text-[11px] font-bold">الإعدادات</span>
       </button>
     </div>
   </nav>
@@ -277,11 +374,11 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
   </div>
 
-  <!-- Send Modal (Supports Both USDT & TRX + Transparent Service Fee) -->
+  <!-- Send Modal -->
   <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">إرسال أموال (شبكة TRON)</h3>
+        <h3 data-i18n="send_modal_title" class="text-base font-extrabold">إرسال أموال (شبكة TRON)</h3>
         <button onclick="closeModal('sendModal')" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
@@ -291,19 +388,19 @@
           USDT (TRC20)
         </button>
         <button id="assetBtnTRX" onclick="selectSendAsset('TRX')" class="py-2 rounded-xl text-slate-400 font-bold text-xs transition">
-          TRX (ترون)
+          TRX (TRON)
         </button>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="text-xs text-slate-400 mb-1 block">عنوان المستلم (يبدأ بحرف T):</label>
+          <label data-i18n="recipient_label" class="text-xs text-slate-400 mb-1 block">عنوان المستلم (يبدأ بحرف T):</label>
           <input id="sendToInput" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <label id="sendAmountLabel" class="text-slate-400">المبلغ (USDT):</label>
-            <button onclick="setMaxAmount()" class="text-emerald-400 font-bold">الحد الأقصى</button>
+            <label id="sendAmountLabel" class="text-slate-400">Amount:</label>
+            <button onclick="setMaxAmount()" data-i18n="btn_max" class="text-emerald-400 font-bold">الحد الأقصى</button>
           </div>
           <input id="sendAmountInput" oninput="updateSendSummary()" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr focus:outline-none focus:border-emerald-500" />
         </div>
@@ -311,44 +408,43 @@
         <!-- Fee & Total Summary Box -->
         <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
           <div class="flex justify-between text-slate-400">
-            <span>رسوم الخدمة (المنصة):</span>
+            <span data-i18n="service_fee_label">رسوم الخدمة (المنصة):</span>
             <span id="serviceFeeDisplay" class="font-bold text-amber-400 ltr">0.50 USDT</span>
           </div>
           <div class="flex justify-between text-slate-200 font-extrabold pt-1 border-t border-white/5">
-            <span>الإجمالي المخصوم:</span>
+            <span data-i18n="total_deduct_label">الإجمالي المخصوم:</span>
             <span id="totalDeductDisplay" class="ltr">0.50 USDT</span>
           </div>
         </div>
 
         <div id="sendFeeNote" class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 text-[11px] text-amber-300 leading-relaxed">
-          ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم شبكة البلوكشين.
         </div>
 
-        <button id="confirmSendBtn" onclick="executeSend()" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20">
+        <button id="confirmSendBtn" onclick="executeSend()" data-i18n="btn_confirm_send" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20">
           تأكيد وإرسال الآن
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Receive Modal (Unified Address for USDT & TRX) -->
+  <!-- Receive Modal -->
   <div id="receiveModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">استلام USDT و TRX</h3>
+        <h3 data-i18n="receive_modal_title" class="text-base font-extrabold">استلام USDT و TRX</h3>
         <button onclick="closeModal('receiveModal')" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
       <div class="bg-white p-3.5 rounded-2xl inline-block mx-auto">
         <div id="qrcode"></div>
       </div>
       <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-bold">
+        <div data-i18n="unified_badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-bold">
           عنوان موحد يدعم USDT (TRC20) و TRX معاً
         </div>
-        <p class="text-[11px] text-slate-400">لشحن طاقة الرسوم، أرسل عملة <strong>TRX</strong> إلى هذا العنوان نفسه:</p>
+        <p data-i18n="receive_gas_hint" class="text-[11px] text-slate-400">لشحن طاقة الرسوم، أرسل عملة TRX إلى هذا العنوان نفسه:</p>
         <p id="receiveAddressFull" class="text-xs font-mono bg-slate-900 p-3 rounded-xl border border-slate-800 break-all select-all ltr"></p>
       </div>
-      <button onclick="copyAddress()" class="w-full py-3 rounded-2xl emerald-gradient font-bold text-sm">
+      <button onclick="copyAddress()" data-i18n="btn_copy_unified" class="w-full py-3 rounded-2xl emerald-gradient font-bold text-sm">
         نسخ العنوان الموحد
       </button>
     </div>
@@ -358,12 +454,363 @@
     const WORKER_URL = 'https://usdt-wallet.ahmad273890.workers.dev';
     const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
     const STORAGE_KEY = 'trc20_wallet_pk_v1';
+    const PIN_STORAGE_KEY = 'trc20_wallet_pin_v1';
+    const PIN_SKIPPED_KEY = 'trc20_wallet_pin_skipped';
+    const LANG_STORAGE_KEY = 'trc20_wallet_lang_v1';
 
-    // Developer Fee Configuration (Trust Wallet Address)
+    // Developer Fee Configuration (Trust Wallet)
     const DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
-    const FEE_USDT = 0.50; // 0.50 USDT per USDT transfer
-    const FEE_TRX = 1.00;  // 1.00 TRX per TRX transfer
+    const FEE_USDT = 0.50;
+    const FEE_TRX = 1.00;
 
+    const TRANSLATIONS = {
+      ar: {
+        dir: 'rtl',
+        app_title: 'محفظة TRON',
+        status_online: 'متصل',
+        status_offline: 'غير متصل',
+        proxy_active: 'نشط ومشفر',
+        welcome_title: 'مرحباً بك في محفظة TRC20',
+        welcome_desc: 'أنشئ محفظة جديدة فوراً أو استورد محفظتك الحالية باستخدام المفتاح الخاص (Private Key).',
+        btn_create_wallet: '+ إنشاء محفظة جديدة',
+        btn_import_wallet: 'استيراد محفظة عبر المفتاح الخاص',
+        label_enter_pk: 'أدخل المفتاح الخاص (64 حرفاً):',
+        btn_confirm_import: 'تأكيد الاستيراد',
+        total_usdt_label: 'إجمالي رصيد USDT المتاح',
+        btn_refresh: 'تحديث',
+        trx_gas_label: 'رصيد ترون (TRX / الرسوم):',
+        btn_send_short: 'إرسال',
+        unified_addr_label: 'عنوانك الموحد:',
+        btn_copy: 'نسخ',
+        btn_send_asset: 'إرسال عملة',
+        btn_receive_qr: 'استلام (QR)',
+        recent_tx_title: 'آخر العمليات (USDT و TRX)',
+        btn_view_all: 'عرض الكل',
+        loading_tx: 'جاري تحميل سجل العمليات...',
+        no_tx: 'لا توجد عمليات مسجلة على هذا العنوان بعد.',
+        tx_in: 'استلام',
+        tx_out: 'إرسال',
+        trx_price_label: 'سعر عملة TRON (TRX)',
+        trx_usd_val_label: 'قيمة رصيدك من TRX',
+        full_tx_title: 'سجل المعاملات الكامل',
+        btn_refresh_log: 'تحديث السجل',
+        sec_lang_title: 'الأمان واللغة',
+        settings_lang_label: 'لغة التطبيق',
+        settings_pin_label: 'قفل الحماية (PIN Lock)',
+        pin_enabled: 'مفعّل',
+        pin_disabled: 'غير مفعّل',
+        btn_change_pin: 'تعيين / تغيير',
+        btn_disable_pin: 'إيقاف',
+        backup_title: 'النسخ الاحتياطي والمفتاح الخاص',
+        backup_desc: 'احفظ المفتاح الخاص لاستعادة أموالك في أي وقت',
+        pk_label: 'المفتاح الخاص (Private Key):',
+        btn_show: 'إظهار',
+        btn_hide: 'إخفاء',
+        btn_copy_pk: 'نسخ المفتاح الخاص للحفظ',
+        info_title: 'معلومات المحفظة والشبكة',
+        supported_assets: 'العملات المدعومة',
+        proxy_status: 'حالة الخادم الوسيط',
+        app_version: 'إصدار التطبيق',
+        btn_logout: 'تسجيل الخروج وحذف المحفظة من هذا الجهاز',
+        nav_wallet: 'المحفظة',
+        nav_activity: 'السجل والأسعار',
+        nav_settings: 'الإعدادات',
+        send_modal_title: 'إرسال أموال (شبكة TRON)',
+        recipient_label: 'عنوان المستلم (يبدأ بحرف T):',
+        btn_max: 'الحد الأقصى',
+        amount_avail: 'المبلغ (المتاح:',
+        service_fee_label: 'رسوم الخدمة (المنصة):',
+        total_deduct_label: 'الإجمالي المخصوم:',
+        note_usdt: 'ملاحظة: تحويل USDT (TRC20) يتطلب وجود رصيد كافٍ من TRX لتغطية رسوم الشبكة.',
+        note_trx: 'ملاحظة: تحويل TRX يخصم رسوم الخدمة بالإضافة لرسوم الشبكة البسيطة (~1.1 TRX).',
+        btn_confirm_send: 'تأكيد وإرسال الآن',
+        btn_sending: 'جاري تنفيذ الحوالة...',
+        receive_modal_title: 'استلام USDT و TRX',
+        unified_badge: 'عنوان موحد يدعم USDT (TRC20) و TRX معاً',
+        receive_gas_hint: 'لشحن طاقة الرسوم، أرسل عملة TRX إلى هذا العنوان نفسه:',
+        btn_copy_unified: 'نسخ العنوان الموحد',
+        pin_enter_title: 'أدخل رمز الحماية (PIN)',
+        pin_enter_sub: 'أدخل الرمز المكون من 4 أرقام للمتابعة',
+        pin_setup_title: 'تعيين رمز حماية جديد (PIN)',
+        pin_setup_sub: 'اختر 4 أرقام لحماية محفظتك',
+        pin_confirm_title: 'تأكيد رمز الحماية (PIN)',
+        pin_confirm_sub: 'أعد إدخال الرمز المكون من 4 أرقام للتأكيد',
+        pin_cancel: 'إلغاء',
+        pin_skip: 'تخطي إعداد القفل حالياً',
+        toast_pin_set: 'تم تفعيل قفل الحماية بنجاح!',
+        toast_pin_mismatch: 'الرمزان غير متطابقين، حاول مجدداً',
+        toast_pin_wrong: 'رمز PIN غير صحيح',
+        toast_pin_off: 'تم إيقاف قفل الحماية',
+        toast_copied_addr: 'تم نسخ العنوان الموحد!',
+        toast_copied_pk: 'تم نسخ المفتاح الخاص!',
+        toast_invalid_addr: 'عنوان المستلم غير صحيح',
+        toast_insufficient: 'الرصيد غير كافٍ لتغطية المبلغ والرسوم',
+        toast_low_gas: 'رصيد TRX غير كافٍ لتغطية طاقة التحويل (يُنصح بـ 28 TRX)',
+        toast_sent_ok: 'تمت عملية الإرسال بنجاح!',
+        toast_sent_fail: 'فشلت العملية: تأكد من رصيد TRX للرسوم',
+        confirm_logout: 'هل أنت متأكد؟ احفظ المفتاح الخاص قبل الخروج وإلا ستفقد الوصول للمحفظة!'
+      },
+      en: {
+        dir: 'ltr',
+        app_title: 'TRON Wallet',
+        status_online: 'Online',
+        status_offline: 'Offline',
+        proxy_active: 'Active & Encrypted',
+        welcome_title: 'Welcome to TRC20 Wallet',
+        welcome_desc: 'Create a new self-custody wallet instantly or import your existing wallet using your Private Key.',
+        btn_create_wallet: '+ Create New Wallet',
+        btn_import_wallet: 'Import via Private Key',
+        label_enter_pk: 'Enter Private Key (64 hex chars):',
+        btn_confirm_import: 'Confirm Import',
+        total_usdt_label: 'Available USDT Balance',
+        btn_refresh: 'Refresh',
+        trx_gas_label: 'TRON Balance (TRX / Gas):',
+        btn_send_short: 'Send',
+        unified_addr_label: 'Unified Address:',
+        btn_copy: 'Copy',
+        btn_send_asset: 'Send Asset',
+        btn_receive_qr: 'Receive (QR)',
+        recent_tx_title: 'Recent Activity (USDT & TRX)',
+        btn_view_all: 'View All',
+        loading_tx: 'Loading transactions...',
+        no_tx: 'No transactions recorded on this address yet.',
+        tx_in: 'Received',
+        tx_out: 'Sent',
+        trx_price_label: 'TRON (TRX) Live Price',
+        trx_usd_val_label: 'Your TRX Value',
+        full_tx_title: 'Full Transaction History',
+        btn_refresh_log: 'Refresh Log',
+        sec_lang_title: 'Security & Language',
+        settings_lang_label: 'App Language',
+        settings_pin_label: 'Security PIN Lock',
+        pin_enabled: 'Enabled',
+        pin_disabled: 'Disabled',
+        btn_change_pin: 'Set / Change',
+        btn_disable_pin: 'Disable',
+        backup_title: 'Backup & Private Key',
+        backup_desc: 'Save your private key safely to recover funds anytime',
+        pk_label: 'Private Key:',
+        btn_show: 'Show',
+        btn_hide: 'Hide',
+        btn_copy_pk: 'Copy Private Key',
+        info_title: 'Wallet & Network Info',
+        supported_assets: 'Supported Assets',
+        proxy_status: 'Gateway Status',
+        app_version: 'App Version',
+        btn_logout: 'Log Out & Remove Wallet from Device',
+        nav_wallet: 'Wallet',
+        nav_activity: 'Activity & Price',
+        nav_settings: 'Settings',
+        send_modal_title: 'Send Crypto (TRON Network)',
+        recipient_label: 'Recipient Address (starts with T):',
+        btn_max: 'MAX',
+        amount_avail: 'Amount (Avail:',
+        service_fee_label: 'Platform Service Fee:',
+        total_deduct_label: 'Total Deducted:',
+        note_usdt: 'Note: Sending USDT (TRC20) requires sufficient TRX balance for network energy.',
+        note_trx: 'Note: Sending TRX deducts the service fee plus minimal network fee (~1.1 TRX).',
+        btn_confirm_send: 'Confirm & Send Now',
+        btn_sending: 'Broadcasting Transaction...',
+        receive_modal_title: 'Receive USDT & TRX',
+        unified_badge: 'Unified address for USDT (TRC20) & TRX',
+        receive_gas_hint: 'To top up network gas, send TRX to this same address:',
+        btn_copy_unified: 'Copy Unified Address',
+        pin_enter_title: 'Enter Security PIN',
+        pin_enter_sub: 'Enter your 4-digit PIN to unlock',
+        pin_setup_title: 'Create Security PIN',
+        pin_setup_sub: 'Choose a 4-digit PIN to protect your wallet',
+        pin_confirm_title: 'Confirm Security PIN',
+        pin_confirm_sub: 'Re-enter your 4-digit PIN to confirm',
+        pin_cancel: 'Cancel',
+        pin_skip: 'Skip PIN setup for now',
+        toast_pin_set: 'PIN lock enabled successfully!',
+        toast_pin_mismatch: 'PINs do not match, try again',
+        toast_pin_wrong: 'Incorrect PIN code',
+        toast_pin_off: 'PIN lock disabled',
+        toast_copied_addr: 'Unified address copied!',
+        toast_copied_pk: 'Private key copied!',
+        toast_invalid_addr: 'Invalid recipient TRON address',
+        toast_insufficient: 'Insufficient balance for amount + fee',
+        toast_low_gas: 'Low TRX balance for gas (28 TRX recommended)',
+        toast_sent_ok: 'Transaction sent successfully!',
+        toast_sent_fail: 'Transfer failed: check TRX gas balance',
+        confirm_logout: 'Are you sure? Back up your Private Key first or you will lose access!'
+      },
+      de: {
+        dir: 'ltr',
+        app_title: 'TRON Wallet',
+        status_online: 'Verbunden',
+        status_offline: 'Getrennt',
+        proxy_active: 'Aktiv & Verschlüsselt',
+        welcome_title: 'Willkommen bei TRC20 Wallet',
+        welcome_desc: 'Erstellen Sie sofort eine neue Wallet oder importieren Sie Ihre bestehende Wallet per Private Key.',
+        btn_create_wallet: '+ Neue Wallet erstellen',
+        btn_import_wallet: 'Mit Private Key importieren',
+        label_enter_pk: 'Private Key eingeben (64 Zeichen):',
+        btn_confirm_import: 'Import bestätigen',
+        total_usdt_label: 'Verfügbares USDT-Guthaben',
+        btn_refresh: 'Aktualisieren',
+        trx_gas_label: 'TRON-Guthaben (TRX / Gebühren):',
+        btn_send_short: 'Senden',
+        unified_addr_label: 'Einheitliche Adresse:',
+        btn_copy: 'Kopieren',
+        btn_send_asset: 'Senden',
+        btn_receive_qr: 'Empfangen (QR)',
+        recent_tx_title: 'Letzte Aktivitäten (USDT & TRX)',
+        btn_view_all: 'Alle ansehen',
+        loading_tx: 'Transaktionen werden geladen...',
+        no_tx: 'Noch keine Transaktionen für diese Adresse.',
+        tx_in: 'Empfangen',
+        tx_out: 'Gesendet',
+        trx_price_label: 'TRON (TRX) Kurs',
+        trx_usd_val_label: 'Ihr TRX-Wert',
+        full_tx_title: 'Vollständiger Verlauf',
+        btn_refresh_log: 'Aktualisieren',
+        sec_lang_title: 'Sicherheit & Sprache',
+        settings_lang_label: 'App-Sprache',
+        settings_pin_label: 'PIN-Sperre',
+        pin_enabled: 'Aktiviert',
+        pin_disabled: 'Deaktiviert',
+        btn_change_pin: 'Festlegen / Ändern',
+        btn_disable_pin: 'Deaktivieren',
+        backup_title: 'Backup & Private Key',
+        backup_desc: 'Speichern Sie Ihren Private Key sicher zur Wiederherstellung',
+        pk_label: 'Private Key:',
+        btn_show: 'Anzeigen',
+        btn_hide: 'Verbergen',
+        btn_copy_pk: 'Private Key kopieren',
+        info_title: 'Wallet- & Netzwerkinfo',
+        supported_assets: 'Unterstützte Assets',
+        proxy_status: 'Gateway-Status',
+        app_version: 'App-Version',
+        btn_logout: 'Abmelden & Wallet vom Gerät löschen',
+        nav_wallet: 'Wallet',
+        nav_activity: 'Verlauf & Kurse',
+        nav_settings: 'Einstellungen',
+        send_modal_title: 'Krypto senden (TRON-Netzwerk)',
+        recipient_label: 'Empfängeradresse (beginnt mit T):',
+        btn_max: 'MAX',
+        amount_avail: 'Betrag (Verfügbar:',
+        service_fee_label: 'Plattform-Servicegebühr:',
+        total_deduct_label: 'Gesamtabzug:',
+        note_usdt: 'Hinweis: Das Senden von USDT (TRC20) erfordert ausreichend TRX für Netzwerkgebühren.',
+        note_trx: 'Hinweis: Beim Senden von TRX fallen Servicegebühr und geringe Netzwerkgebühr (~1,1 TRX) an.',
+        btn_confirm_send: 'Jetzt bestätigen & senden',
+        btn_sending: 'Transaktion wird gesendet...',
+        receive_modal_title: 'USDT & TRX empfangen',
+        unified_badge: 'Einheitliche Adresse für USDT (TRC20) & TRX',
+        receive_gas_hint: 'Senden Sie TRX an dieselbe Adresse, um Gebühren aufzuladen:',
+        btn_copy_unified: 'Adresse kopieren',
+        pin_enter_title: 'Sicherheits-PIN eingeben',
+        pin_enter_sub: 'Geben Sie Ihre 4-stellige PIN ein',
+        pin_setup_title: 'Neue Sicherheits-PIN erstellen',
+        pin_setup_sub: 'Wählen Sie eine 4-stellige PIN zum Schutz',
+        pin_confirm_title: 'Sicherheits-PIN bestätigen',
+        pin_confirm_sub: 'Geben Sie die 4-stellige PIN erneut ein',
+        pin_cancel: 'Abbrechen',
+        pin_skip: 'PIN-Einrichtung überspringen',
+        toast_pin_set: 'PIN-Sperre erfolgreich aktiviert!',
+        toast_pin_mismatch: 'PINs stimmen nicht überein',
+        toast_pin_wrong: 'Falscher PIN-Code',
+        toast_pin_off: 'PIN-Sperre deaktiviert',
+        toast_copied_addr: 'Adresse kopiert!',
+        toast_copied_pk: 'Private Key kopiert!',
+        toast_invalid_addr: 'Ungültige TRON-Empfängeradresse',
+        toast_insufficient: 'Guthaben reicht nicht für Betrag + Gebühr',
+        toast_low_gas: 'Zu wenig TRX für Netzwerkgebühren (28 TRX empfohlen)',
+        toast_sent_ok: 'Transaktion erfolgreich gesendet!',
+        toast_sent_fail: 'Fehlgeschlagen: TRX-Guthaben prüfen',
+        confirm_logout: 'Sind Sie sicher? Sichern Sie vorher Ihren Private Key!'
+      },
+      ru: {
+        dir: 'ltr',
+        app_title: 'TRON Кошелёк',
+        status_online: 'В сети',
+        status_offline: 'Нет сети',
+        proxy_active: 'Активен и зашифрован',
+        welcome_title: 'Добро пожаловать в TRC20',
+        welcome_desc: 'Создайте новый некастодиальный кошелёк или импортируйте существующий с помощью приватного ключа.',
+        btn_create_wallet: '+ Создать новый кошелёк',
+        btn_import_wallet: 'Импорт по Приватному Ключу',
+        label_enter_pk: 'Введите Приватный Ключ (64 символа):',
+        btn_confirm_import: 'Подтвердить импорт',
+        total_usdt_label: 'Доступный баланс USDT',
+        btn_refresh: 'Обновить',
+        trx_gas_label: 'Баланс TRON (TRX / Комиссия):',
+        btn_send_short: 'Отправить',
+        unified_addr_label: 'Единый адрес:',
+        btn_copy: 'Копия',
+        btn_send_asset: 'Отправить',
+        btn_receive_qr: 'Получить (QR)',
+        recent_tx_title: 'Последние операции (USDT и TRX)',
+        btn_view_all: 'Все',
+        loading_tx: 'Загрузка транзакций...',
+        no_tx: 'На этом адресе пока нет транзакций.',
+        tx_in: 'Получено',
+        tx_out: 'Отправлено',
+        trx_price_label: 'Курс TRON (TRX)',
+        trx_usd_val_label: 'Стоимость вашего TRX',
+        full_tx_title: 'Полная история операций',
+        btn_refresh_log: 'Обновить',
+        sec_lang_title: 'Безопасность и Язык',
+        settings_lang_label: 'Язык приложения',
+        settings_pin_label: 'Защита PIN-кодом',
+        pin_enabled: 'Включена',
+        pin_disabled: 'Отключена',
+        btn_change_pin: 'Задать / Изменить',
+        btn_disable_pin: 'Отключить',
+        backup_title: 'Резервная копия и Ключ',
+        backup_desc: 'Сохраните приватный ключ для восстановления доступа',
+        pk_label: 'Приватный ключ (Private Key):',
+        btn_show: 'Показать',
+        btn_hide: 'Скрыть',
+        btn_copy_pk: 'Скопировать Приватный Ключ',
+        info_title: 'Информация о кошельке и сети',
+        supported_assets: 'Поддерживаемые активы',
+        proxy_status: 'Статус шлюза',
+        app_version: 'Версия приложения',
+        btn_logout: 'Выйти и удалить кошелёк с устройства',
+        nav_wallet: 'Кошелёк',
+        nav_activity: 'История и Курс',
+        nav_settings: 'Настройки',
+        send_modal_title: 'Отправка средств (Сеть TRON)',
+        recipient_label: 'Адрес получателя (начинается с T):',
+        btn_max: 'МАКС',
+        amount_avail: 'Сумма (Доступно:',
+        service_fee_label: 'Комиссия сервиса:',
+        total_deduct_label: 'Итого к списанию:',
+        note_usdt: 'Примечание: Для отправки USDT (TRC20) необходим баланс TRX для оплаты энергии сети.',
+        note_trx: 'Примечание: При отправке TRX взимается комиссия сервиса и небольшая комиссия сети (~1.1 TRX).',
+        btn_confirm_send: 'Подтвердить и отправить',
+        btn_sending: 'Отправка транзакции...',
+        receive_modal_title: 'Получить USDT и TRX',
+        unified_badge: 'Единый адрес для USDT (TRC20) и TRX',
+        receive_gas_hint: 'Для пополнения комиссии сети отправьте TRX на этот же адрес:',
+        btn_copy_unified: 'Скопировать адрес',
+        pin_enter_title: 'Введите PIN-код',
+        pin_enter_sub: 'Введите 4-значный код для входа',
+        pin_setup_title: 'Создайте новый PIN-код',
+        pin_setup_sub: 'Выберите 4 цифры для защиты кошелька',
+        pin_confirm_title: 'Подтвердите PIN-код',
+        pin_confirm_sub: 'Повторите 4-значный PIN-код',
+        pin_cancel: 'Отмена',
+        pin_skip: 'Пропустить настройку PIN',
+        toast_pin_set: 'Защита PIN-кодом включена!',
+        toast_pin_mismatch: 'PIN-коды не совпадают, попробуйте снова',
+        toast_pin_wrong: 'Неверный PIN-код',
+        toast_pin_off: 'Защита PIN-кодом отключена',
+        toast_copied_addr: 'Единый адрес скопирован!',
+        toast_copied_pk: 'Приватный ключ скопирован!',
+        toast_invalid_addr: 'Неверный адрес получателя TRON',
+        toast_insufficient: 'Недостаточно средств с учётом комиссии',
+        toast_low_gas: 'Мало TRX для комиссии сети (рекомендуется 28 TRX)',
+        toast_sent_ok: 'Транзакция успешно отправлена!',
+        toast_sent_fail: 'Ошибка: проверьте баланс TRX для комиссии',
+        confirm_logout: 'Вы уверены? Сохраните Приватный Ключ перед выходом!'
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'ar';
     let tronWebInstance = null;
     let currentAddress = '';
     let currentPrivateKey = '';
@@ -371,6 +818,42 @@
     let currentTrxBalance = 0;
     let selectedSendAsset = 'USDT';
     let pkVisible = false;
+    let isOnlineState = false;
+
+    // PIN State Machine
+    let pinMode = 'unlock'; // 'unlock' | 'setup_1' | 'setup_2' | 'verify_action'
+    let pinBuffer = '';
+    let tempSetupPin = '';
+    let pendingPinCallback = null;
+
+    function t(key) {
+      return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.ar[key] || key;
+    }
+
+    function changeLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      currentLang = lang;
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+
+      const dir = TRANSLATIONS[lang].dir;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dir;
+
+      ['headerLangSelect', 'settingsLangSelect', 'pinLangSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = lang;
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      updatePinStatusUI();
+      setConnectionStatus(isOnlineState);
+      selectSendAsset(selectedSendAsset, false);
+      if (currentAddress) fetchTransactions();
+    }
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -379,26 +862,169 @@
       setTimeout(() => toast.classList.add('opacity-0'), 2800);
     }
 
+    // --- PIN LOCK SYSTEM ---
+    function updatePinStatusUI() {
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      const badge = document.getElementById('pinStatusBadge');
+      const disableBtn = document.getElementById('disablePinBtn');
+      if (savedPin) {
+        badge.textContent = t('pin_enabled');
+        badge.className = 'text-[11px] text-emerald-400 font-bold';
+        disableBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = t('pin_disabled');
+        badge.className = 'text-[11px] text-slate-400 font-bold';
+        disableBtn.classList.add('hidden');
+      }
+    }
+
+    function openPinOverlay(mode, onSuccess = null, allowCancel = false, allowSkip = false) {
+      pinMode = mode;
+      pinBuffer = '';
+      pendingPinCallback = onSuccess;
+      renderPinDots();
+
+      const titleEl = document.getElementById('pinTitle');
+      const subEl = document.getElementById('pinSubtitle');
+      const cancelBtn = document.getElementById('pinCancelBtn');
+      const skipBtn = document.getElementById('pinSkipSetupBtn');
+
+      if (mode === 'setup_1') {
+        titleEl.textContent = t('pin_setup_title');
+        subEl.textContent = t('pin_setup_sub');
+      } else if (mode === 'setup_2') {
+        titleEl.textContent = t('pin_confirm_title');
+        subEl.textContent = t('pin_confirm_sub');
+      } else {
+        titleEl.textContent = t('pin_enter_title');
+        subEl.textContent = t('pin_enter_sub');
+      }
+
+      cancelBtn.textContent = t('pin_cancel');
+      skipBtn.textContent = t('pin_skip');
+
+      cancelBtn.classList.toggle('invisible', !allowCancel);
+      skipBtn.classList.toggle('hidden', !allowSkip);
+
+      document.getElementById('pinOverlay').classList.remove('hidden');
+    }
+
+    function cancelPinOverlay() {
+      pinBuffer = '';
+      document.getElementById('pinOverlay').classList.add('hidden');
+    }
+
+    function skipInitialPinSetup() {
+      localStorage.setItem(PIN_SKIPPED_KEY, '1');
+      document.getElementById('pinOverlay').classList.add('hidden');
+      updatePinStatusUI();
+    }
+
+    function renderPinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById('dot-' + i);
+        if (i < pinBuffer.length) {
+          dot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-emerald-400 scale-110 transition-all';
+        } else {
+          dot.className = 'w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all';
+        }
+      }
+    }
+
+    function pressPinKey(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      renderPinDots();
+
+      if (pinBuffer.length === 4) {
+        setTimeout(evaluatePinInput, 140);
+      }
+    }
+
+    function deletePinDigit() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    }
+
+    function shakePinDots() {
+      const container = document.getElementById('pinDotsContainer');
+      container.classList.remove('animate-shake');
+      void container.offsetWidth;
+      container.classList.add('animate-shake');
+      pinBuffer = '';
+      renderPinDots();
+    }
+
+    function evaluatePinInput() {
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+
+      if (pinMode === 'unlock' || pinMode === 'verify_action') {
+        if (pinBuffer === savedPin) {
+          document.getElementById('pinOverlay').classList.add('hidden');
+          if (typeof pendingPinCallback === 'function') pendingPinCallback();
+        } else {
+          showToast(t('toast_pin_wrong'));
+          shakePinDots();
+        }
+      } else if (pinMode === 'setup_1') {
+        tempSetupPin = pinBuffer;
+        openPinOverlay('setup_2', pendingPinCallback, !document.getElementById('pinCancelBtn').classList.contains('invisible'), false);
+      } else if (pinMode === 'setup_2') {
+        if (pinBuffer === tempSetupPin) {
+          localStorage.setItem(PIN_STORAGE_KEY, pinBuffer);
+          localStorage.removeItem(PIN_SKIPPED_KEY);
+          document.getElementById('pinOverlay').classList.add('hidden');
+          updatePinStatusUI();
+          showToast(t('toast_pin_set'));
+          if (typeof pendingPinCallback === 'function') pendingPinCallback();
+        } else {
+          showToast(t('toast_pin_mismatch'));
+          openPinOverlay('setup_1', pendingPinCallback, !document.getElementById('pinCancelBtn').classList.contains('invisible'), false);
+        }
+      }
+    }
+
+    function startSetPinFlow() {
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin) {
+        openPinOverlay('verify_action', () => {
+          openPinOverlay('setup_1', null, true, false);
+        }, true, false);
+      } else {
+        openPinOverlay('setup_1', null, true, false);
+      }
+    }
+
+    function disablePinLock() {
+      openPinOverlay('verify_action', () => {
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        localStorage.setItem(PIN_SKIPPED_KEY, '1');
+        updatePinStatusUI();
+        showToast(t('toast_pin_off'));
+      }, true, false);
+    }
+
     function setConnectionStatus(isOnline, reason = '') {
+      isOnlineState = isOnline;
       const badge = document.getElementById('networkBadge');
       const proxyText = document.getElementById('proxyStatusText');
       if (isOnline) {
-        badge.textContent = 'متصل';
+        badge.textContent = t('status_online');
         badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400';
-        proxyText.textContent = 'نشط ومشفر';
+        proxyText.textContent = t('proxy_active');
         proxyText.className = 'font-bold text-emerald-400';
       } else {
-        badge.textContent = 'غير متصل';
+        badge.textContent = t('status_offline');
         badge.className = 'px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[10px] font-bold text-red-400';
-        proxyText.textContent = reason || 'تعذر الوصول للخادم';
+        proxyText.textContent = reason || t('status_offline');
         proxyText.className = 'font-bold text-red-400';
       }
     }
 
     function switchTab(tabName) {
-      ['wallet', 'activity', 'settings'].forEach(t => {
-        document.getElementById('tab-' + t).classList.add('hidden');
-        const btn = document.getElementById('nav-' + t);
+      ['wallet', 'activity', 'settings'].forEach(tName => {
+        document.getElementById('tab-' + tName).classList.add('hidden');
+        const btn = document.getElementById('nav-' + tName);
         btn.classList.remove('bg-emerald-500/15', 'text-emerald-400');
         btn.classList.add('text-slate-400');
       });
@@ -413,7 +1039,8 @@
         document.getElementById('privateKeyDisplay').textContent = '••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••';
         document.getElementById('privateKeyDisplay').classList.add('text-slate-500');
         document.getElementById('privateKeyDisplay').classList.remove('text-amber-300');
-        document.getElementById('togglePkBtn').textContent = 'إظهار';
+        document.getElementById('togglePkBtn').textContent = t('btn_show');
+        updatePinStatusUI();
       }
     }
 
@@ -427,10 +1054,19 @@
     }
 
     function loadApp() {
+      changeLanguage(currentLang);
       const savedPk = localStorage.getItem(STORAGE_KEY);
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      const pinSkipped = localStorage.getItem(PIN_SKIPPED_KEY);
+
       if (savedPk && savedPk.length === 64) {
         initTronWeb(savedPk);
         showDashboard();
+        if (savedPin) {
+          openPinOverlay('unlock', null, false, false);
+        } else if (!pinSkipped) {
+          openPinOverlay('setup_1', null, false, true);
+        }
       } else {
         document.getElementById('onboardingView').classList.remove('hidden');
         document.getElementById('appShell').classList.add('hidden');
@@ -445,9 +1081,9 @@
         localStorage.setItem(STORAGE_KEY, account.privateKey);
         initTronWeb(account.privateKey);
         showDashboard();
-        showToast('تم إنشاء محفظتك الجديدة بنجاح!');
+        openPinOverlay('setup_1', null, false, true);
       } catch (err) {
-        showToast('حدث خطأ أثناء إنشاء المحفظة');
+        showToast('Error creating wallet');
       }
     }
 
@@ -458,13 +1094,13 @@
     function importWallet() {
       const pk = document.getElementById('importKeyInput').value.trim().replace(/^0x/, '');
       if (!/^[0-9a-fA-F]{64}$/.test(pk)) {
-        showToast('المفتاح الخاص غير صالح (يجب أن يكون 64 حرفاً)');
+        showToast('Invalid Private Key (64 hex characters required)');
         return;
       }
       localStorage.setItem(STORAGE_KEY, pk);
       initTronWeb(pk);
       showDashboard();
-      showToast('تم استيراد المحفظة بنجاح!');
+      openPinOverlay('setup_1', null, false, true);
     }
 
     function showDashboard() {
@@ -480,6 +1116,7 @@
       qrContainer.innerHTML = '';
       new QRCode(qrContainer, { text: currentAddress, width: 170, height: 170 });
 
+      updatePinStatusUI();
       refreshBalances();
     }
 
@@ -533,8 +1170,6 @@
       } catch (e) {
         console.error(e);
         setConnectionStatus(false, e.message);
-        document.getElementById('txListHome').innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-red-400">تعذر الاتصال بالشبكة (${e.message})</div>`;
-        document.getElementById('txListFull').innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-red-400">تعذر الاتصال بالشبكة (${e.message})</div>`;
       } finally {
         icon.classList.remove('animate-spin');
       }
@@ -588,16 +1223,17 @@
         const allTxs = [...usdtTxs, ...nativeTxs].sort((a, b) => b.timestamp - a.timestamp);
 
         if (allTxs.length === 0) {
-          const emptyHtml = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">لا توجد عمليات مسجلة على هذا العنوان بعد.</div>`;
+          const emptyHtml = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">${t('no_tx')}</div>`;
           homeList.innerHTML = emptyHtml;
           fullList.innerHTML = emptyHtml;
           return;
         }
 
+        const localeMap = { ar: 'ar-EG', en: 'en-US', de: 'de-DE', ru: 'ru-RU' };
         const renderTx = (tx) => {
           const amountStr = tx.amount.toFixed(2);
           const shortPeer = tx.peer.slice(0, 6) + '...' + tx.peer.slice(-5);
-          const dateStr = new Date(tx.timestamp).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const dateStr = new Date(tx.timestamp).toLocaleDateString(localeMap[currentLang] || 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           const isUsdt = tx.symbol === 'USDT';
 
           return `
@@ -608,13 +1244,13 @@
                 </div>
                 <div>
                   <div class="text-xs font-bold flex items-center gap-1.5">
-                    <span>${tx.isIncoming ? 'استلام' : 'إرسال'} ${tx.symbol}</span>
+                    <span>${tx.isIncoming ? t('tx_in') : t('tx_out')} ${tx.symbol}</span>
                     <span class="text-[9px] px-1.5 py-0.2 rounded ${isUsdt ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${tx.symbol}</span>
                   </div>
                   <div class="text-[11px] text-slate-400 font-mono ltr">${shortPeer} • ${dateStr}</div>
                 </div>
               </div>
-              <div class="text-left ltr">
+              <div class="ltr">
                 <div class="text-xs font-extrabold ${tx.isIncoming ? 'text-emerald-400' : 'text-slate-200'}">
                   ${tx.isIncoming ? '+' : '-'}${amountStr}
                 </div>
@@ -628,9 +1264,6 @@
         fullList.innerHTML = allTxs.map(renderTx).join('');
       } catch (err) {
         console.error(err);
-        const errHtml = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">تعذر جلب سجل المعاملات حالياً.</div>`;
-        homeList.innerHTML = errHtml;
-        fullList.innerHTML = errHtml;
       }
     }
 
@@ -642,7 +1275,7 @@
       document.getElementById('totalDeductDisplay').textContent = `${total.toFixed(2)} ${selectedSendAsset}`;
     }
 
-    function selectSendAsset(asset) {
+    function selectSendAsset(asset, clearInput = true) {
       selectedSendAsset = asset;
       const btnUsdt = document.getElementById('assetBtnUSDT');
       const btnTrx = document.getElementById('assetBtnTRX');
@@ -650,19 +1283,19 @@
       const note = document.getElementById('sendFeeNote');
       const confirmBtn = document.getElementById('confirmSendBtn');
 
-      document.getElementById('sendAmountInput').value = '';
+      if (clearInput) document.getElementById('sendAmountInput').value = '';
 
       if (asset === 'USDT') {
         btnUsdt.className = 'py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition';
         btnTrx.className = 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
-        label.textContent = `المبلغ (المتاح: ${currentUsdtBalance.toFixed(2)} USDT):`;
-        note.innerHTML = 'ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم شبكة البلوكشين.';
+        label.textContent = `${t('amount_avail')} ${currentUsdtBalance.toFixed(2)} USDT):`;
+        note.textContent = t('note_usdt');
         confirmBtn.className = 'w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20';
       } else {
         btnTrx.className = 'py-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs transition';
         btnUsdt.className = 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
-        label.textContent = `المبلغ (المتاح: ${currentTrxBalance.toFixed(2)} TRX):`;
-        note.innerHTML = 'ملاحظة: تحويل <strong>TRX</strong> يخصم رسوم الخدمة بالإضافة لرسوم الشبكة البسيطة (~1.1 TRX).';
+        label.textContent = `${t('amount_avail')} ${currentTrxBalance.toFixed(2)} TRX):`;
+        note.textContent = t('note_trx');
         confirmBtn.className = 'w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20';
       }
       updateSendSummary();
@@ -686,90 +1319,116 @@
       const totalRequired = amount + fee;
 
       if (!tronWebInstance.isAddress(to)) {
-        showToast('عنوان المستلم غير صحيح');
+        showToast(t('toast_invalid_addr'));
         return;
       }
 
       const maxAllowed = selectedSendAsset === 'USDT' ? currentUsdtBalance : currentTrxBalance;
       if (isNaN(amount) || amount <= 0 || totalRequired > maxAllowed) {
-        showToast(`الرصيد غير كافٍ (المطلوب مع رسوم الخدمة: ${totalRequired.toFixed(2)} ${selectedSendAsset})`);
+        showToast(t('toast_insufficient'));
         return;
       }
 
       if (selectedSendAsset === 'USDT' && currentTrxBalance < 27) {
-        showToast('رصيد TRX غير كافٍ لتغطية طاقة التحويل (يُنصح بـ 28 TRX)');
+        showToast(t('toast_low_gas'));
         return;
       }
 
-      const btn = document.getElementById('confirmSendBtn');
-      btn.disabled = true;
-      btn.textContent = 'جاري تنفيذ الحوالة والرسوم...';
+      const runTransfer = async () => {
+        const btn = document.getElementById('confirmSendBtn');
+        btn.disabled = true;
+        btn.textContent = t('btn_sending');
 
-      try {
-        const amountSun = Math.round(amount * 1e6);
-        const feeSun = Math.round(fee * 1e6);
+        try {
+          const amountSun = Math.round(amount * 1e6);
+          const feeSun = Math.round(fee * 1e6);
 
-        if (selectedSendAsset === 'USDT') {
-          const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
-          // 1. Send principal amount to recipient
-          await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
-          // 2. Send service fee to Developer Trust Wallet (unless sender is the fee wallet itself)
-          if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
-            await contract.transfer(DEVELOPER_FEE_WALLET, feeSun).send({ feeLimit: 40000000 });
+          if (selectedSendAsset === 'USDT') {
+            const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
+            await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
+            if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
+              await contract.transfer(DEVELOPER_FEE_WALLET, feeSun).send({ feeLimit: 40000000 });
+            }
+          } else {
+            await tronWebInstance.trx.sendTransaction(to, amountSun);
+            if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
+              await tronWebInstance.trx.sendTransaction(DEVELOPER_FEE_WALLET, feeSun);
+            }
           }
-        } else {
-          // 1. Send principal TRX to recipient
-          await tronWebInstance.trx.sendTransaction(to, amountSun);
-          // 2. Send TRX service fee to Developer Trust Wallet
-          if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
-            await tronWebInstance.trx.sendTransaction(DEVELOPER_FEE_WALLET, feeSun);
-          }
+
+          closeModal('sendModal');
+          document.getElementById('sendToInput').value = '';
+          document.getElementById('sendAmountInput').value = '';
+          showToast(t('toast_sent_ok'));
+          setTimeout(refreshBalances, 3500);
+        } catch (err) {
+          console.error(err);
+          showToast(t('toast_sent_fail'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t('btn_confirm_send');
         }
+      };
 
-        closeModal('sendModal');
-        document.getElementById('sendToInput').value = '';
-        document.getElementById('sendAmountInput').value = '';
-        showToast(`تم إرسال ${amount} ${selectedSendAsset} بنجاح!`);
-        setTimeout(refreshBalances, 3500);
-      } catch (err) {
-        console.error(err);
-        showToast('فشلت العملية: تأكد من وجود رصيد TRX كافٍ للرسوم');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'تأكيد وإرسال الآن';
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin) {
+        openPinOverlay('verify_action', runTransfer, true, false);
+      } else {
+        runTransfer();
       }
     }
 
     function copyAddress() {
       navigator.clipboard.writeText(currentAddress);
-      showToast('تم نسخ العنوان الموحد!');
+      showToast(t('toast_copied_addr'));
     }
 
-    function copyPrivateKey() {
-      navigator.clipboard.writeText(currentPrivateKey);
-      showToast('تم نسخ المفتاح الخاص!');
-    }
-
-    function togglePrivateKeyVisibility() {
-      pkVisible = !pkVisible;
-      const el = document.getElementById('privateKeyDisplay');
-      const btn = document.getElementById('togglePkBtn');
-      if (pkVisible) {
-        el.textContent = currentPrivateKey;
-        el.classList.remove('text-slate-500');
-        el.classList.add('text-amber-300');
-        btn.textContent = 'إخفاء';
+    function requestCopyPrivateKey() {
+      const doCopy = () => {
+        navigator.clipboard.writeText(currentPrivateKey);
+        showToast(t('toast_copied_pk'));
+      };
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin) {
+        openPinOverlay('verify_action', doCopy, true, false);
       } else {
+        doCopy();
+      }
+    }
+
+    function requestRevealPrivateKey() {
+      if (pkVisible) {
+        pkVisible = false;
+        const el = document.getElementById('privateKeyDisplay');
         el.textContent = '••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••';
         el.classList.add('text-slate-500');
         el.classList.remove('text-amber-300');
-        btn.textContent = 'إظهار';
+        document.getElementById('togglePkBtn').textContent = t('btn_show');
+        return;
+      }
+
+      const reveal = () => {
+        pkVisible = true;
+        const el = document.getElementById('privateKeyDisplay');
+        el.textContent = currentPrivateKey;
+        el.classList.remove('text-slate-500');
+        el.classList.add('text-amber-300');
+        document.getElementById('togglePkBtn').textContent = t('btn_hide');
+      };
+
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin) {
+        openPinOverlay('verify_action', reveal, true, false);
+      } else {
+        reveal();
       }
     }
 
     function logoutWallet() {
-      if (confirm('هل أنت متأكد؟ تأكد من حفظ المفتاح الخاص قبل الخروج وإلا ستفقد الوصول للمحفظة!')) {
+      if (confirm(t('confirm_logout'))) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        localStorage.removeItem(PIN_SKIPPED_KEY);
         location.reload();
       }
     }
