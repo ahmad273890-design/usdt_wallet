@@ -1,5 +1,5 @@
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -10,12 +10,44 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    try {
-      const url = new URL(request.url);
-      const targetUrl = 'https://api.trongrid.io' + url.pathname + url.search;
+    const url = new URL(request.url);
+    const targetUrl = 'https://api.trongrid.io' + url.pathname + url.search;
 
-      const proxyHeaders = new Headers();
-      proxyHeaders.set('Accept', 'application/json');
+    // Smart 5-second cache for GET requests to prevent HTTP 429 rate limits
+    if (request.method === 'GET') {
+      const cache = caches.default;
+      const cacheKey = new Request(targetUrl, { method: 'GET' });
+      const cachedResponse = await cache.match(cacheKey);
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      const proxyHeaders = new Headers({ 'Accept': 'application/json' });
+      if (env.TRONGRID_API_KEY) {
+        proxyHeaders.set('TRON-PRO-API-KEY', env.TRONGRID_API_KEY);
+      }
+
+      const response = await fetch(targetUrl, { method: 'GET', headers: proxyHeaders });
+      const body = await response.text();
+
+      const finalResponse = new Response(body, {
+        status: response.status,
+        headers: {
+          ...corsHeaders,
+          'Content-Type': response.headers.get('Content-Type') || 'application/json',
+          'Cache-Control': response.ok ? 'public, max-age=5' : 'no-store',
+        },
+      });
+
+      if (response.ok) {
+        ctx.waitUntil(cache.put(cacheKey, finalResponse.clone()));
+      }
+      return finalResponse;
+    }
+
+    // Handle POST requests (Broadcasting transactions)
+    try {
+      const proxyHeaders = new Headers({ 'Accept': 'application/json' });
       if (request.headers.get('Content-Type')) {
         proxyHeaders.set('Content-Type', request.headers.get('Content-Type'));
       }
@@ -23,19 +55,13 @@ export default {
         proxyHeaders.set('TRON-PRO-API-KEY', env.TRONGRID_API_KEY);
       }
 
-      const init = {
+      const response = await fetch(targetUrl, {
         method: request.method,
         headers: proxyHeaders,
-      };
+        body: await request.text(),
+      });
 
-      if (request.method !== 'GET' && request.method !== 'HEAD') {
-        init.body = await request.text();
-      }
-
-      const response = await fetch(targetUrl, init);
-      const responseBody = await response.text();
-
-      return new Response(responseBody, {
+      return new Response(await response.text(), {
         status: response.status,
         headers: {
           ...corsHeaders,
