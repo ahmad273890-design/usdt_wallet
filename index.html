@@ -459,7 +459,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v2.0.1 Luxury</span>
+            <span class="font-mono text-slate-300">v2.1.0 ImageReceipt</span>
           </div>
         </div>
 
@@ -555,7 +555,6 @@
               <button type="button" onclick="toggleAddContactForm()" data-i18n="btn_new_contact" class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg">+ حفظ العنوان الحالي</button>
             </div>
 
-            <!-- Save New Contact Inline Form -->
             <div id="addContactForm" class="hidden flex gap-1.5 pt-1">
               <input id="newContactName" type="text" data-i18n-placeholder="contact_name_ph" placeholder="اسم المستلم (مثلاً: مورد)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-amber-400" />
               <button type="button" onclick="saveCurrentRecipientContact()" data-i18n="btn_save" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs">حفظ</button>
@@ -616,7 +615,7 @@
     <p data-i18n="scan_modal_hint" class="text-xs text-slate-300 text-center pb-4">وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON</p>
   </div>
 
-  <!-- SHAREABLE TRANSACTION RECEIPT MODAL -->
+  <!-- SHAREABLE IMAGE TRANSACTION RECEIPT MODAL -->
   <div id="receiptModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden flex items-end sm:items-center justify-center p-4">
     <div class="hero-card animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between">
@@ -652,17 +651,17 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3 pt-1">
-        <button onclick="shareTransactionReceipt()" class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
+        <button onclick="shareTransactionReceiptImage()" class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <span data-i18n="btn_share_receipt">مشاركة الإيصال</span>
+          <span data-i18n="btn_share_receipt_img">مشاركة كصورة</span>
         </button>
         <button onclick="copyTransactionReceipt()" class="py-3 rounded-2xl glass-card hover:bg-slate-800 font-extrabold text-xs text-amber-300 flex items-center justify-center gap-1.5 active:scale-95 transition">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
-          <span data-i18n="btn_copy_receipt">نسخ الإيصال</span>
+          <span data-i18n="btn_copy_receipt">نسخ النص</span>
         </button>
       </div>
     </div>
@@ -824,9 +823,10 @@
         receipt_fee: 'رسوم الخدمة:',
         receipt_date: 'التاريخ والوقت:',
         receipt_txid: 'رقم العملية (TXID):',
-        btn_share_receipt: 'مشاركة الإيصال',
-        btn_copy_receipt: 'نسخ الإيصال',
+        btn_share_receipt_img: 'مشاركة كصورة',
+        btn_copy_receipt: 'نسخ النص',
         toast_receipt_copied: 'تم نسخ إيصال التحويل!',
+        toast_receipt_saved: 'تم حفظ صورة الإيصال في جهازك!',
         btn_max: 'الحد الأقصى',
         amount_avail: 'المبلغ (المتاح:',
         service_fee_label: 'رسوم الخدمة (المنصة):',
@@ -939,9 +939,10 @@
         receipt_fee: 'Service Fee:',
         receipt_date: 'Date & Time:',
         receipt_txid: 'Transaction ID:',
-        btn_share_receipt: 'Share Receipt',
-        btn_copy_receipt: 'Copy Receipt',
+        btn_share_receipt_img: 'Share Image',
+        btn_copy_receipt: 'Copy Text',
         toast_receipt_copied: 'Transfer receipt copied!',
+        toast_receipt_saved: 'Receipt image saved to device!',
         btn_max: 'MAX',
         amount_avail: 'Amount (Avail:',
         service_fee_label: 'Platform Service Fee:',
@@ -1054,9 +1055,10 @@
         receipt_fee: 'Servicegebühr:',
         receipt_date: 'Datum & Uhrzeit:',
         receipt_txid: 'Transaktions-ID:',
-        btn_share_receipt: 'Beleg teilen',
-        btn_copy_receipt: 'Beleg kopieren',
+        btn_share_receipt_img: 'Als Bild teilen',
+        btn_copy_receipt: 'Text kopieren',
         toast_receipt_copied: 'Transferbeleg kopiert!',
+        toast_receipt_saved: 'Belegbild gespeichert!',
         btn_max: 'MAX',
         amount_avail: 'Betrag (Verfügbar:',
         service_fee_label: 'Plattform-Servicegebühr:',
@@ -1169,9 +1171,10 @@
         receipt_fee: 'Комиссия сервиса:',
         receipt_date: 'Дата и время:',
         receipt_txid: 'ID транзакции:',
-        btn_share_receipt: 'Поделиться чеком',
-        btn_copy_receipt: 'Копировать чек',
+        btn_share_receipt_img: 'Поделиться фото',
+        btn_copy_receipt: 'Копировать текст',
         toast_receipt_copied: 'Чек перевода скопирован!',
+        toast_receipt_saved: 'Изображение чека сохранено!',
         btn_max: 'МАКС',
         amount_avail: 'Сумма (Доступно:',
         service_fee_label: 'Комиссия сервиса:',
@@ -1217,6 +1220,7 @@
     let pkVisible = false;
     let isOnlineState = false;
     let lastReceiptText = '';
+    let lastReceiptData = null;
     let qrStream = null;
     let qrScanTimer = null;
     let gasCheckDebounce = null;
@@ -1402,6 +1406,8 @@
       const shortTx = txId.length > 16 ? (txId.slice(0, 8) + '...' + txId.slice(-8)) : txId;
       const nowStr = new Date().toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
 
+      lastReceiptData = { asset, amount, to, shortTo, fee, nowStr, txId, shortTx };
+
       document.getElementById('receiptAmountDisplay').textContent = `${amount.toFixed(2)} ${asset}`;
       document.getElementById('receiptToDisplay').textContent = shortTo;
       document.getElementById('receiptFeeDisplay').textContent = `${fee.toFixed(2)} ${asset}`;
@@ -1412,14 +1418,171 @@
       document.getElementById('receiptModal').classList.remove('hidden');
     }
 
-    async function shareTransactionReceipt() {
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: 'TRON Transfer Receipt', text: lastReceiptText });
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function generateReceiptImageBlob() {
+      return new Promise((resolve) => {
+        if (!lastReceiptData) return resolve(null);
+        const { asset, amount, to, fee, nowStr, txId } = lastReceiptData;
+
+        const canvas = document.createElement('canvas');
+        const W = 900;
+        const H = 1120;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background Gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#070a12');
+        bgGrad.addColorStop(0.5, '#0f172a');
+        bgGrad.addColorStop(1, '#070a12');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Glow Accents
+        const emeraldGlow = ctx.createRadialGradient(160, 160, 20, 160, 160, 420);
+        emeraldGlow.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+        emeraldGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = emeraldGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        const goldGlow = ctx.createRadialGradient(740, 940, 20, 740, 940, 400);
+        goldGlow.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+        goldGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = goldGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer Card Border
+        drawRoundRect(ctx, 48, 48, W - 96, H - 96, 44);
+        ctx.fillStyle = 'rgba(17, 24, 39, 0.88)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.stroke();
+
+        // Header Brand
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TRON WALLET • OFFICIAL RECEIPT', W / 2, 130);
+
+        // Checkmark Circle
+        const badgeGrad = ctx.createLinearGradient(W / 2 - 64, 180, W / 2 + 64, 308);
+        badgeGrad.addColorStop(0, '#10b981');
+        badgeGrad.addColorStop(1, '#059669');
+        drawRoundRect(ctx, W / 2 - 64, 180, 128, 128, 36);
+        ctx.fillStyle = badgeGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 28, 246);
+        ctx.lineTo(W / 2 - 6, 268);
+        ctx.lineTo(W / 2 + 32, 224);
+        ctx.stroke();
+
+        // Status Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 38px Inter, sans-serif';
+        ctx.fillText('Transfer Confirmed', W / 2, 375);
+
+        // Amount Highlight
+        ctx.fillStyle = '#34d399';
+        ctx.font = '800 68px Inter, sans-serif';
+        ctx.fillText(`${amount.toFixed(2)} ${asset}`, W / 2, 465);
+
+        // Details Box
+        drawRoundRect(ctx, 92, 520, W - 184, 430, 30);
+        ctx.fillStyle = 'rgba(7, 10, 18, 0.72)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.stroke();
+
+        const rows = [
+          { label: 'RECIPIENT ADDRESS', value: to, color: '#f8fafc', mono: true },
+          { label: 'SERVICE FEE', value: `${fee.toFixed(2)} ${asset}`, color: '#fbbf24', mono: false },
+          { label: 'DATE & TIME', value: nowStr, color: '#e2e8f0', mono: false },
+          { label: 'TRANSACTION HASH (TXID)', value: txId, color: '#34d399', mono: true }
+        ];
+
+        let curY = 585;
+        rows.forEach((row, idx) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 20px Inter, sans-serif';
+          ctx.fillText(row.label, 130, curY);
+
+          ctx.fillStyle = row.color;
+          ctx.font = row.mono ? '600 21px monospace' : 'bold 24px Inter, sans-serif';
+          const displayVal = row.value.length > 42 ? (row.value.slice(0, 22) + '...' + row.value.slice(-16)) : row.value;
+          ctx.fillText(displayVal, 130, curY + 34);
+
+          if (idx < rows.length - 1) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(130, curY + 56);
+            ctx.lineTo(W - 130, curY + 56);
+            ctx.stroke();
+          }
+          curY += 96;
+        });
+
+        // Footer Note
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 20px Inter, sans-serif';
+        ctx.fillText('Verified on TRON Mainnet (TRC20) • tronscan.org', W / 2, 1015);
+
+        canvas.toBlob((blob) => resolve(blob), 'image/png');
+      });
+    }
+
+    async function shareTransactionReceiptImage() {
+      try {
+        const blob = await generateReceiptImageBlob();
+        if (!blob) return;
+        const file = new File([blob], 'TRON-Receipt.png', { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'TRON Transfer Receipt',
+            text: lastReceiptText
+          });
           return;
-        } catch (e) {}
+        }
+
+        // Fallback: download PNG image to device gallery
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TRON-Receipt.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(t('toast_receipt_saved'));
+      } catch (e) {
+        copyTransactionReceipt();
       }
-      copyTransactionReceipt();
     }
 
     function copyTransactionReceipt() {
