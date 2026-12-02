@@ -1,5 +1,6 @@
 {
-  "appId": "com.mywallet.usdt",
-  "appName": "USDT Wallet",
-  "webDir": "www"
+  "appId": "com.alradwan.tronwallet",
+  "appName": "TRON Wallet",
+  "webDir": "www",
+  "bundledWebRuntime": false
 }
