@@ -459,7 +459,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v2.0.0 Pro</span>
+            <span class="font-mono text-slate-300">v2.0.1 Luxury</span>
           </div>
         </div>
 
@@ -502,7 +502,7 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-[80] whitespace-nowrap">
   </div>
 
-  <!-- Send Modal (Enhanced with Address Book, QR Scanner & Smart Gas Estimator) -->
+  <!-- Send Modal -->
   <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">
       <div class="flex items-center justify-between">
@@ -521,23 +521,32 @@
       </div>
 
       <div class="space-y-3">
-        <!-- Recipient Address + QR Scanner + Address Book Buttons -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label data-i18n="recipient_label" class="text-xs text-slate-400">عنوان المستلم (يبدأ بحرف T):</label>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="toggleAddressBookDrawer()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold flex items-center gap-1 hover:bg-amber-500/25 transition">
-                <span>📒</span>
-                <span data-i18n="btn_contacts">جهات الاتصال</span>
-              </button>
-              <button type="button" onclick="openQrScannerModal()" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-bold flex items-center gap-1 hover:bg-emerald-500/25 transition">
-                <span>📷</span>
-                <span data-i18n="btn_scan_qr">مسح QR</span>
-              </button>
-            </div>
+        <!-- Recipient Address + Luxury 3D Contacts & QR Scanner Buttons -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label data-i18n="recipient_label" class="text-xs text-slate-300 font-bold">عنوان المستلم (يبدأ بحرف T):</label>
           </div>
 
-          <input id="sendToInput" oninput="handleRecipientAddressChange()" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr focus:outline-none focus:border-emerald-500" />
+          <div class="relative flex items-center">
+            <input id="sendToInput" oninput="handleRecipientAddressChange()" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-2xl bg-slate-900/95 border border-slate-700/80 text-xs font-mono ltr focus:outline-none focus:border-emerald-500 shadow-inner" />
+          </div>
+
+          <!-- Luxury 3D Action Pills Row -->
+          <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+            <button type="button" onclick="toggleAddressBookDrawer()" class="lang-pill-3d py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-[11px] font-extrabold text-amber-300 whitespace-nowrap">
+              <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span data-i18n="btn_contacts">جهات الاتصال</span>
+            </button>
+
+            <button type="button" onclick="openQrScannerModal()" class="py-2 px-3 rounded-xl bg-gradient-to-b from-emerald-500/20 to-emerald-950/60 border border-emerald-400/35 shadow-[0_4px_0_#041f17,0_6px_14px_rgba(0,0,0,0.5)] active:translate-y-[2px] transition flex items-center justify-center gap-2 text-[11px] font-extrabold text-emerald-300 whitespace-nowrap">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10" />
+              </svg>
+              <span data-i18n="btn_scan_qr">مسح QR</span>
+            </button>
+          </div>
 
           <!-- Address Book Drawer -->
           <div id="addressBookDrawer" class="hidden mt-2 bg-slate-950/95 border border-amber-500/25 rounded-2xl p-3 space-y-2.5">
@@ -548,7 +557,7 @@
 
             <!-- Save New Contact Inline Form -->
             <div id="addContactForm" class="hidden flex gap-1.5 pt-1">
-              <input id="newContactName" type="text" data-i18n-placeholder="contact_name_ph" placeholder="اسم المستلم (مثلاً: شركة التوريد)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-amber-400" />
+              <input id="newContactName" type="text" data-i18n-placeholder="contact_name_ph" placeholder="اسم المستلم (مثلاً: مورد)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-amber-400" />
               <button type="button" onclick="saveCurrentRecipientContact()" data-i18n="btn_save" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs">حفظ</button>
             </div>
 
@@ -644,11 +653,15 @@
 
       <div class="grid grid-cols-2 gap-3 pt-1">
         <button onclick="shareTransactionReceipt()" class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
-          <span>📤</span>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
           <span data-i18n="btn_share_receipt">مشاركة الإيصال</span>
         </button>
         <button onclick="copyTransactionReceipt()" class="py-3 rounded-2xl glass-card hover:bg-slate-800 font-extrabold text-xs text-amber-300 flex items-center justify-center gap-1.5 active:scale-95 transition">
-          <span>📋</span>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
           <span data-i18n="btn_copy_receipt">نسخ الإيصال</span>
         </button>
       </div>
@@ -687,12 +700,11 @@
     const LANG_STORAGE_KEY = 'trc20_wallet_lang_v1';
     const CONTACTS_STORAGE_KEY = 'trc20_wallet_contacts_v1';
 
-    // Dynamic Fee Configuration (Synced with Cloudflare Worker /api/fee-config)
     let DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
     let feeConfig = {
-      feePercent: 0.005, // 0.5%
-      minFee: 0.50,      // 0.50 USDT minimum
-      maxFee: 25.00      // 25.00 USDT maximum cap
+      feePercent: 0.005,
+      minFee: 0.50,
+      maxFee: 25.00
     };
     const FEE_TRX = 1.00;
 
@@ -1209,7 +1221,6 @@
     let qrScanTimer = null;
     let gasCheckDebounce = null;
 
-    // PIN State Machine
     let pinMode = 'unlock';
     let pinBuffer = '';
     let tempSetupPin = '';
@@ -1219,7 +1230,6 @@
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.ar[key] || key;
     }
 
-    // --- 1. ADDRESS BOOK (CONTACTS) ---
     function getSavedContacts() {
       try {
         return JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]');
@@ -1289,7 +1299,6 @@
       renderAddressBook();
     }
 
-    // --- 2. QR CAMERA SCANNER ---
     async function openQrScannerModal() {
       const modal = document.getElementById('qrScannerModal');
       const video = document.getElementById('qrVideo');
@@ -1348,7 +1357,6 @@
       document.getElementById('qrScannerModal').classList.add('hidden');
     }
 
-    // --- 3. SMART GAS ESTIMATOR ---
     function handleRecipientAddressChange() {
       const gasDisplay = document.getElementById('smartGasDisplay');
       if (selectedSendAsset === 'TRX') {
@@ -1388,7 +1396,6 @@
       }, 450);
     }
 
-    // --- 4. SHAREABLE TRANSACTION RECEIPT ---
     function showTransactionReceipt(asset, amount, to, fee, txHash) {
       const txId = (typeof txHash === 'string') ? txHash : (txHash?.txid || txHash?.transaction?.txID || 'Confirmed');
       const shortTo = to.slice(0, 8) + '...' + to.slice(-6);
@@ -1502,7 +1509,6 @@
       setTimeout(() => toast.classList.add('opacity-0'), 2800);
     }
 
-    // --- PIN LOCK SYSTEM ---
     function updatePinStatusUI() {
       const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
       const badge = document.getElementById('pinStatusBadge');
