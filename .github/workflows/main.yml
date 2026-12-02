@@ -1,31 +1,80 @@
-name: Build Android APK
-on: [push, workflow_dispatch]
+name: Build Signed Google Play AAB
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
-  build:
+  build-aab:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - uses: actions/setup-java@v4
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Prepare Web Files & Capacitor
+
+      - name: Prepare Web Assets
         run: |
           mkdir -p www
           cp index.html www/index.html
-          npm install
-          npx cap add android
-          npx cap sync android
-      - name: Build APK
+
+      - name: Install Dependencies & Add Android Platform
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
+          npm install
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Generate Release Keystore
+        run: |
+          keytool -genkey -v \
+            -keystore android/app/release-key.jks \
+            -alias tronwallet \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass TronWallet2026! \
+            -keypass TronWallet2026! \
+            -dname "CN=TRON Wallet, OU=Mobile, O=AlRadwan, L=Idlib, S=Syria, C=SY"
+
+      - name: Configure Signing & Build Signed AAB
+        run: |
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('release-key.jks')
+                      storePassword 'TronWallet2026!'
+                      keyAlias 'tronwallet'
+                      keyPassword 'TronWallet2026!'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                      shrinkResources false
+                  }
+              }
+          }
+          EOF
+          cd android && ./gradlew bundleRelease
+
+      - name: Upload Signed AAB & Keystore Backup
         uses: actions/upload-artifact@v4
         with:
-          name: USDT-Wallet-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: GooglePlay-Release-Bundle
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/release-key.jks
