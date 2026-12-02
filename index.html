@@ -234,7 +234,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.3.1 Pro</span>
+            <span class="font-mono text-slate-300">v1.4.0 Pro</span>
           </div>
         </div>
 
@@ -277,7 +277,7 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
   </div>
 
-  <!-- Send Modal (Supports Both USDT & TRX) -->
+  <!-- Send Modal (Supports Both USDT & TRX + Transparent Service Fee) -->
   <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -305,11 +305,23 @@
             <label id="sendAmountLabel" class="text-slate-400">المبلغ (USDT):</label>
             <button onclick="setMaxAmount()" class="text-emerald-400 font-bold">الحد الأقصى</button>
           </div>
-          <input id="sendAmountInput" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr focus:outline-none focus:border-emerald-500" />
+          <input id="sendAmountInput" oninput="updateSendSummary()" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <div id="sendFeeNote" class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-[11px] text-amber-300 leading-relaxed">
-          ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم الشبكة (حوالي 14 إلى 28 TRX).
+        <!-- Fee & Total Summary Box -->
+        <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-400">
+            <span>رسوم الخدمة (المنصة):</span>
+            <span id="serviceFeeDisplay" class="font-bold text-amber-400 ltr">0.50 USDT</span>
+          </div>
+          <div class="flex justify-between text-slate-200 font-extrabold pt-1 border-t border-white/5">
+            <span>الإجمالي المخصوم:</span>
+            <span id="totalDeductDisplay" class="ltr">0.50 USDT</span>
+          </div>
+        </div>
+
+        <div id="sendFeeNote" class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 text-[11px] text-amber-300 leading-relaxed">
+          ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم شبكة البلوكشين.
         </div>
 
         <button id="confirmSendBtn" onclick="executeSend()" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20">
@@ -346,6 +358,11 @@
     const WORKER_URL = 'https://usdt-wallet.ahmad273890.workers.dev';
     const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
     const STORAGE_KEY = 'trc20_wallet_pk_v1';
+
+    // Developer Fee Configuration (Trust Wallet Address)
+    const DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
+    const FEE_USDT = 0.50; // 0.50 USDT per USDT transfer
+    const FEE_TRX = 1.00;  // 1.00 TRX per TRX transfer
 
     let tronWebInstance = null;
     let currentAddress = '';
@@ -554,7 +571,6 @@
             const toHex = (val.to_address || '').toLowerCase();
             const amountTrx = (val.amount || 0) / 1e6;
 
-            // Filter out tiny spam dust transactions (< 0.01 TRX)
             if (amountTrx >= 0.01) {
               const isIncoming = toHex === myHexAddr;
               const peerHex = isIncoming ? ownerHex : toHex;
@@ -618,6 +634,14 @@
       }
     }
 
+    function updateSendSummary() {
+      const amount = parseFloat(document.getElementById('sendAmountInput').value) || 0;
+      const fee = selectedSendAsset === 'USDT' ? FEE_USDT : FEE_TRX;
+      const total = amount + fee;
+      document.getElementById('serviceFeeDisplay').textContent = `${fee.toFixed(2)} ${selectedSendAsset}`;
+      document.getElementById('totalDeductDisplay').textContent = `${total.toFixed(2)} ${selectedSendAsset}`;
+    }
+
     function selectSendAsset(asset) {
       selectedSendAsset = asset;
       const btnUsdt = document.getElementById('assetBtnUSDT');
@@ -632,29 +656,34 @@
         btnUsdt.className = 'py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition';
         btnTrx.className = 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
         label.textContent = `المبلغ (المتاح: ${currentUsdtBalance.toFixed(2)} USDT):`;
-        note.innerHTML = 'ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم الشبكة (حوالي 14 إلى 28 TRX).';
+        note.innerHTML = 'ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم شبكة البلوكشين.';
         confirmBtn.className = 'w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20';
       } else {
         btnTrx.className = 'py-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs transition';
         btnUsdt.className = 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
         label.textContent = `المبلغ (المتاح: ${currentTrxBalance.toFixed(2)} TRX):`;
-        note.innerHTML = 'ملاحظة: تحويل <strong>TRX</strong> الأصلي يستهلك رسوماً منخفضة جداً (حوالي 0.1 إلى 1.1 TRX). احتفظ بـ TRX إذا كنت تنوي إرسال USDT لاحقاً.';
+        note.innerHTML = 'ملاحظة: تحويل <strong>TRX</strong> يخصم رسوم الخدمة بالإضافة لرسوم الشبكة البسيطة (~1.1 TRX).';
         confirmBtn.className = 'w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20';
       }
+      updateSendSummary();
     }
 
     function setMaxAmount() {
       if (selectedSendAsset === 'USDT') {
-        document.getElementById('sendAmountInput').value = currentUsdtBalance;
+        const maxUsdt = Math.max(0, currentUsdtBalance - FEE_USDT);
+        document.getElementById('sendAmountInput').value = Number(maxUsdt.toFixed(2));
       } else {
-        const maxTrx = Math.max(0, currentTrxBalance - 1.5);
+        const maxTrx = Math.max(0, currentTrxBalance - FEE_TRX - 1.5);
         document.getElementById('sendAmountInput').value = Number(maxTrx.toFixed(2));
       }
+      updateSendSummary();
     }
 
     async function executeSend() {
       const to = document.getElementById('sendToInput').value.trim();
       const amount = parseFloat(document.getElementById('sendAmountInput').value);
+      const fee = selectedSendAsset === 'USDT' ? FEE_USDT : FEE_TRX;
+      const totalRequired = amount + fee;
 
       if (!tronWebInstance.isAddress(to)) {
         showToast('عنوان المستلم غير صحيح');
@@ -662,27 +691,39 @@
       }
 
       const maxAllowed = selectedSendAsset === 'USDT' ? currentUsdtBalance : currentTrxBalance;
-      if (isNaN(amount) || amount <= 0 || amount > maxAllowed) {
-        showToast('المبلغ غير صالح أو يتجاوز رصيدك المتاح');
+      if (isNaN(amount) || amount <= 0 || totalRequired > maxAllowed) {
+        showToast(`الرصيد غير كافٍ (المطلوب مع رسوم الخدمة: ${totalRequired.toFixed(2)} ${selectedSendAsset})`);
         return;
       }
 
-      if (selectedSendAsset === 'USDT' && currentTrxBalance < 13.5) {
-        showToast('رصيد TRX غير كافٍ لدفع رسوم الشبكة (تحتاج 14 TRX على الأقل)');
+      if (selectedSendAsset === 'USDT' && currentTrxBalance < 27) {
+        showToast('رصيد TRX غير كافٍ لتغطية طاقة التحويل (يُنصح بـ 28 TRX)');
         return;
       }
 
       const btn = document.getElementById('confirmSendBtn');
       btn.disabled = true;
-      btn.textContent = 'جاري الإرسال إلى الشبكة...';
+      btn.textContent = 'جاري تنفيذ الحوالة والرسوم...';
 
       try {
         const amountSun = Math.round(amount * 1e6);
+        const feeSun = Math.round(fee * 1e6);
+
         if (selectedSendAsset === 'USDT') {
           const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
+          // 1. Send principal amount to recipient
           await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
+          // 2. Send service fee to Developer Trust Wallet (unless sender is the fee wallet itself)
+          if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
+            await contract.transfer(DEVELOPER_FEE_WALLET, feeSun).send({ feeLimit: 40000000 });
+          }
         } else {
+          // 1. Send principal TRX to recipient
           await tronWebInstance.trx.sendTransaction(to, amountSun);
+          // 2. Send TRX service fee to Developer Trust Wallet
+          if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
+            await tronWebInstance.trx.sendTransaction(DEVELOPER_FEE_WALLET, feeSun);
+          }
         }
 
         closeModal('sendModal');
