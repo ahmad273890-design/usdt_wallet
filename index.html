@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070a12" />
-  <title>محفظة USDT TRC20 | شبكة TRON</title>
+  <title>محفظة USDT & TRX | شبكة TRON</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,10 +50,10 @@
         ₮
       </div>
       <div>
-        <h1 class="text-base font-extrabold leading-tight tracking-tight">محفظة USDT</h1>
+        <h1 class="text-base font-extrabold leading-tight tracking-tight">محفظة TRON</h1>
         <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          TRON Mainnet • TRC20
+          USDT (TRC20) & TRX
         </span>
       </div>
     </div>
@@ -101,7 +101,7 @@
       <div id="tab-wallet" class="space-y-5">
         <section class="hero-card rounded-3xl p-5 relative overflow-hidden shadow-2xl">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs text-slate-400 font-semibold">إجمالي الرصيد المتاح</span>
+            <span class="text-xs text-slate-400 font-semibold">إجمالي رصيد USDT المتاح</span>
             <button onclick="refreshBalances()" class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-emerald-400 flex items-center gap-1.5 font-bold active:scale-95 transition">
               <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -115,29 +115,37 @@
             <span class="text-sm font-extrabold text-emerald-400">USDT</span>
           </div>
 
+          <!-- TRX Sub-card inside Hero -->
           <div class="flex items-center justify-between pt-3.5 mt-3 border-t border-white/10 text-xs">
-            <span class="text-slate-400 flex items-center gap-1.5">
+            <span class="text-slate-300 flex items-center gap-1.5 font-semibold">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              طاقة الشبكة (TRX):
+              رصيد ترون (TRX / الرسوم):
             </span>
-            <span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
+              <button onclick="openSendModal('TRX')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold hover:bg-amber-500/25 transition">
+                إرسال
+              </button>
+            </div>
           </div>
 
+          <!-- Address Pill -->
           <div onclick="copyAddress()" class="mt-4 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-2 overflow-hidden">
-              <span class="text-[11px] text-slate-400 shrink-0">عنوانك:</span>
+              <span class="text-[11px] text-slate-400 shrink-0">عنوانك الموحد:</span>
               <span id="walletAddressShort" class="text-xs font-mono text-slate-200 truncate ltr">T...</span>
             </div>
             <span class="text-[11px] text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg">نسخ</span>
           </div>
         </section>
 
+        <!-- Primary Action Buttons -->
         <section class="grid grid-cols-2 gap-3">
-          <button onclick="openSendModal()" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
+          <button onclick="openSendModal('USDT')" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
             <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
-            إرسال USDT
+            إرسال عملة
           </button>
           <button onclick="openReceiveModal()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
             <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -147,9 +155,10 @@
           </button>
         </section>
 
+        <!-- Recent Transactions Preview -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-200">آخر العمليات</h3>
+            <h3 class="text-sm font-extrabold text-slate-200">آخر عمليات USDT</h3>
             <button onclick="switchTab('activity')" class="text-[11px] text-amber-400 font-bold">عرض الكل ←</button>
           </div>
           <div id="txListHome" class="space-y-2.5">
@@ -164,7 +173,7 @@
       <div id="tab-activity" class="hidden space-y-4">
         <div class="glass-card rounded-3xl p-4 flex items-center justify-between">
           <div>
-            <span class="text-[11px] text-slate-400 block">سعر عملة رسوم الشبكة (TRX)</span>
+            <span class="text-[11px] text-slate-400 block">سعر عملة TRON (TRX)</span>
             <span id="trxPriceDisplay" class="text-lg font-extrabold text-amber-400 ltr">$0.0000</span>
           </div>
           <div class="text-left">
@@ -216,8 +225,8 @@
         <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
           <h4 class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
           <div class="flex justify-between py-2 border-b border-white/5">
-            <span class="text-slate-400">الشبكة المعتمدة</span>
-            <span class="font-bold text-emerald-400">TRON (TRC20)</span>
+            <span class="text-slate-400">العملات المدعومة</span>
+            <span class="font-bold text-emerald-400">USDT (TRC20) & TRX</span>
           </div>
           <div class="flex justify-between py-2 border-b border-white/5">
             <span class="text-slate-400">حالة الخادم الوسيط</span>
@@ -225,7 +234,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.2.1 Pro</span>
+            <span class="font-mono text-slate-300">v1.3.0 Pro</span>
           </div>
         </div>
 
@@ -268,13 +277,24 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
   </div>
 
-  <!-- Send Modal -->
+  <!-- Send Modal (Supports Both USDT & TRX) -->
   <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">إرسال USDT (TRC20)</h3>
+        <h3 class="text-base font-extrabold">إرسال أموال (شبكة TRON)</h3>
         <button onclick="closeModal('sendModal')" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
+
+      <!-- Asset Switcher -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-white/10">
+        <button id="assetBtnUSDT" onclick="selectSendAsset('USDT')" class="py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition">
+          USDT (TRC20)
+        </button>
+        <button id="assetBtnTRX" onclick="selectSendAsset('TRX')" class="py-2 rounded-xl text-slate-400 font-bold text-xs transition">
+          TRX (ترون)
+        </button>
+      </div>
+
       <div class="space-y-3">
         <div>
           <label class="text-xs text-slate-400 mb-1 block">عنوان المستلم (يبدأ بحرف T):</label>
@@ -282,37 +302,42 @@
         </div>
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <label class="text-slate-400">المبلغ (USDT):</label>
+            <label id="sendAmountLabel" class="text-slate-400">المبلغ (USDT):</label>
             <button onclick="setMaxAmount()" class="text-emerald-400 font-bold">الحد الأقصى</button>
           </div>
           <input id="sendAmountInput" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr focus:outline-none focus:border-emerald-500" />
         </div>
-        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-[11px] text-amber-300 leading-relaxed">
-          ملاحظة: تتطلب تحويلات TRC20 وجود رصيد كافٍ من عملة <strong>TRX</strong> لتغطية رسوم الطاقة (حوالي 14 إلى 28 TRX).
+
+        <div id="sendFeeNote" class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-[11px] text-amber-300 leading-relaxed">
+          ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم الشبكة (حوالي 14 إلى 28 TRX).
         </div>
-        <button id="confirmSendBtn" onclick="sendUSDT()" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20">
+
+        <button id="confirmSendBtn" onclick="executeSend()" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20">
           تأكيد وإرسال الآن
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Receive Modal -->
+  <!-- Receive Modal (Unified Address for USDT & TRX) -->
   <div id="receiveModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">استلام USDT (TRC20)</h3>
+        <h3 class="text-base font-extrabold">استلام USDT و TRX</h3>
         <button onclick="closeModal('receiveModal')" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
       <div class="bg-white p-3.5 rounded-2xl inline-block mx-auto">
         <div id="qrcode"></div>
       </div>
-      <div class="space-y-1">
-        <p class="text-[11px] text-slate-400">أرسل فقط عملات شبكة <strong>TRON (TRC20)</strong> إلى هذا العنوان:</p>
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-bold">
+          عنوان موحد يدعم USDT (TRC20) و TRX معاً
+        </div>
+        <p class="text-[11px] text-slate-400">لشحن طاقة الرسوم، أرسل عملة <strong>TRX</strong> إلى هذا العنوان نفسه:</p>
         <p id="receiveAddressFull" class="text-xs font-mono bg-slate-900 p-3 rounded-xl border border-slate-800 break-all select-all ltr"></p>
       </div>
       <button onclick="copyAddress()" class="w-full py-3 rounded-2xl emerald-gradient font-bold text-sm">
-        نسخ العنوان
+        نسخ العنوان الموحد
       </button>
     </div>
   </div>
@@ -327,6 +352,7 @@
     let currentPrivateKey = '';
     let currentUsdtBalance = 0;
     let currentTrxBalance = 0;
+    let selectedSendAsset = 'USDT';
     let pkVisible = false;
 
     function showToast(msg) {
@@ -549,11 +575,41 @@
       }
     }
 
-    function setMaxAmount() {
-      document.getElementById('sendAmountInput').value = currentUsdtBalance;
+    function selectSendAsset(asset) {
+      selectedSendAsset = asset;
+      const btnUsdt = document.getElementById('assetBtnUSDT');
+      const btnTrx = document.getElementById('assetBtnTRX');
+      const label = document.getElementById('sendAmountLabel');
+      const note = document.getElementById('sendFeeNote');
+      const confirmBtn = document.getElementById('confirmSendBtn');
+
+      document.getElementById('sendAmountInput').value = '';
+
+      if (asset === 'USDT') {
+        btnUsdt.className = 'py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition';
+        btnTrx.className = 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
+        label.textContent = `المبلغ (المتاح: ${currentUsdtBalance.toFixed(2)} USDT):`;
+        note.innerHTML = 'ملاحظة: تحويل <strong>USDT (TRC20)</strong> يتطلب وجود رصيد كافٍ من <strong>TRX</strong> لتغطية رسوم الشبكة (حوالي 14 إلى 28 TRX).';
+        confirmBtn.className = 'w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20';
+      } else {
+        btnTrx.className = 'py-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs transition';
+        btnUsdt.className = 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
+        label.textContent = `المبلغ (المتاح: ${currentTrxBalance.toFixed(2)} TRX):`;
+        note.innerHTML = 'ملاحظة: تحويل <strong>TRX</strong> الأصلي يستهلك رسوماً منخفضة جداً (حوالي 0.1 إلى 1.1 TRX). احتفظ بـ TRX إذا كنت تنوي إرسال USDT لاحقاً.';
+        confirmBtn.className = 'w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20';
+      }
     }
 
-    async function sendUSDT() {
+    function setMaxAmount() {
+      if (selectedSendAsset === 'USDT') {
+        document.getElementById('sendAmountInput').value = currentUsdtBalance;
+      } else {
+        const maxTrx = Math.max(0, currentTrxBalance - 1.5);
+        document.getElementById('sendAmountInput').value = Number(maxTrx.toFixed(2));
+      }
+    }
+
+    async function executeSend() {
       const to = document.getElementById('sendToInput').value.trim();
       const amount = parseFloat(document.getElementById('sendAmountInput').value);
 
@@ -561,8 +617,15 @@
         showToast('عنوان المستلم غير صحيح');
         return;
       }
-      if (isNaN(amount) || amount <= 0 || amount > currentUsdtBalance) {
+
+      const maxAllowed = selectedSendAsset === 'USDT' ? currentUsdtBalance : currentTrxBalance;
+      if (isNaN(amount) || amount <= 0 || amount > maxAllowed) {
         showToast('المبلغ غير صالح أو يتجاوز رصيدك المتاح');
+        return;
+      }
+
+      if (selectedSendAsset === 'USDT' && currentTrxBalance < 13.5) {
+        showToast('رصيد TRX غير كافٍ لدفع رسوم الشبكة (تحتاج 14 TRX على الأقل)');
         return;
       }
 
@@ -571,17 +634,22 @@
       btn.textContent = 'جاري الإرسال إلى الشبكة...';
 
       try {
-        const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
         const amountSun = Math.round(amount * 1e6);
-        await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
+        if (selectedSendAsset === 'USDT') {
+          const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
+          await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
+        } else {
+          await tronWebInstance.trx.sendTransaction(to, amountSun);
+        }
+
         closeModal('sendModal');
         document.getElementById('sendToInput').value = '';
         document.getElementById('sendAmountInput').value = '';
-        showToast('تم إرسال الحوالة بنجاح!');
+        showToast(`تم إرسال ${amount} ${selectedSendAsset} بنجاح!`);
         setTimeout(refreshBalances, 3500);
       } catch (err) {
         console.error(err);
-        showToast('فشلت العملية: تأكد من وجود رصيد TRX للرسوم');
+        showToast('فشلت العملية: تأكد من وجود رصيد TRX كافٍ للرسوم');
       } finally {
         btn.disabled = false;
         btn.textContent = 'تأكيد وإرسال الآن';
@@ -590,7 +658,7 @@
 
     function copyAddress() {
       navigator.clipboard.writeText(currentAddress);
-      showToast('تم نسخ عنوان المحفظة!');
+      showToast('تم نسخ العنوان الموحد!');
     }
 
     function copyPrivateKey() {
@@ -622,7 +690,10 @@
       }
     }
 
-    function openSendModal() { document.getElementById('sendModal').classList.remove('hidden'); }
+    function openSendModal(asset = 'USDT') {
+      selectSendAsset(asset);
+      document.getElementById('sendModal').classList.remove('hidden');
+    }
     function openReceiveModal() { document.getElementById('receiveModal').classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
