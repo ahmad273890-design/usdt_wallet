@@ -6,15 +6,11 @@
   <meta name="theme-color" content="#070a12" />
   <title>محفظة USDT TRC20 | شبكة TRON</title>
 
-  <!-- Google Fonts: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- TronWeb & QR Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.2/dist/TronWeb.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -63,8 +59,8 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <span id="networkBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400">
-        متصل
+      <span id="networkBadge" class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-bold text-amber-400">
+        جاري الفحص...
       </span>
     </div>
   </header>
@@ -72,7 +68,7 @@
   <!-- Main Content -->
   <main class="px-5 flex-1 space-y-5 pt-1">
 
-    <!-- Onboarding View (Shown if no wallet exists) -->
+    <!-- Onboarding View -->
     <section id="onboardingView" class="hidden glass-card rounded-3xl p-6 text-center space-y-5 mt-6">
       <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-3xl font-extrabold shadow-xl shadow-emerald-500/25">
         ₮
@@ -103,8 +99,6 @@
 
       <!-- TAB 1: WALLET HOME -->
       <div id="tab-wallet" class="space-y-5">
-
-        <!-- Hero Balance Card -->
         <section class="hero-card rounded-3xl p-5 relative overflow-hidden shadow-2xl">
           <div class="flex items-center justify-between mb-1">
             <span class="text-xs text-slate-400 font-semibold">إجمالي الرصيد المتاح</span>
@@ -129,7 +123,6 @@
             <span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
           </div>
 
-          <!-- Address Pill -->
           <div onclick="copyAddress()" class="mt-4 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-2 overflow-hidden">
               <span class="text-[11px] text-slate-400 shrink-0">عنوانك:</span>
@@ -139,7 +132,6 @@
           </div>
         </section>
 
-        <!-- Primary Action Buttons -->
         <section class="grid grid-cols-2 gap-3">
           <button onclick="openSendModal()" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
             <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +147,6 @@
           </button>
         </section>
 
-        <!-- Recent Transactions Preview -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-slate-200">آخر العمليات</h3>
@@ -222,7 +213,6 @@
           </button>
         </div>
 
-        <!-- Network & Wallet Info -->
         <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
           <h4 class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
           <div class="flex justify-between py-2 border-b border-white/5">
@@ -231,15 +221,14 @@
           </div>
           <div class="flex justify-between py-2 border-b border-white/5">
             <span class="text-slate-400">حالة الخادم الوسيط</span>
-            <span id="proxyStatusText" class="font-bold text-emerald-400">نشط ومشفر</span>
+            <span id="proxyStatusText" class="font-bold text-amber-400">جاري الفحص...</span>
           </div>
           <div class="flex justify-between py-2">
             <span class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.2.0 Pro</span>
+            <span class="font-mono text-slate-300">v1.2.1 Pro</span>
           </div>
         </div>
 
-        <!-- Danger Zone -->
         <button onclick="logoutWallet()" class="w-full py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-extrabold text-xs active:scale-[0.98] transition">
           تسجيل الخروج وحذف المحفظة من هذا الجهاز
         </button>
@@ -347,6 +336,22 @@
       setTimeout(() => toast.classList.add('opacity-0'), 2800);
     }
 
+    function setConnectionStatus(isOnline, reason = '') {
+      const badge = document.getElementById('networkBadge');
+      const proxyText = document.getElementById('proxyStatusText');
+      if (isOnline) {
+        badge.textContent = 'متصل';
+        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400';
+        proxyText.textContent = 'نشط ومشفر';
+        proxyText.className = 'font-bold text-emerald-400';
+      } else {
+        badge.textContent = 'غير متصل';
+        badge.className = 'px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[10px] font-bold text-red-400';
+        proxyText.textContent = reason || 'تعذر الوصول للخادم';
+        proxyText.className = 'font-bold text-red-400';
+      }
+    }
+
     function switchTab(tabName) {
       ['wallet', 'activity', 'settings'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
@@ -448,32 +453,45 @@
     }
 
     async function refreshBalances() {
-      if (!tronWebInstance || !currentAddress) return;
+      if (!currentAddress) return;
       const icon = document.getElementById('refreshIcon');
       icon.classList.add('animate-spin');
 
       try {
-        const trxSun = await tronWebInstance.trx.getBalance(currentAddress);
-        currentTrxBalance = trxSun / 1e6;
-        document.getElementById('trxBalance').textContent = currentTrxBalance.toFixed(2);
+        const res = await fetch(`${WORKER_URL}/v1/accounts/${currentAddress}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
 
-        const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
-        const rawUsdt = await contract.balanceOf(currentAddress).call();
-        const usdtVal = Number(rawUsdt.toString()) / 1e6;
+        let trxVal = 0;
+        let usdtVal = 0;
+
+        if (json.data && json.data.length > 0) {
+          const acc = json.data[0];
+          trxVal = (acc.balance || 0) / 1e6;
+          if (Array.isArray(acc.trc20)) {
+            const usdtObj = acc.trc20.find(t => t[USDT_CONTRACT] !== undefined);
+            if (usdtObj) {
+              usdtVal = Number(usdtObj[USDT_CONTRACT]) / 1e6;
+            }
+          }
+        }
+
+        currentTrxBalance = trxVal;
         currentUsdtBalance = usdtVal;
+
+        document.getElementById('trxBalance').textContent = trxVal.toFixed(2);
         document.getElementById('usdtBalance').textContent = usdtVal.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
 
-        document.getElementById('networkBadge').textContent = 'متصل';
-        document.getElementById('proxyStatusText').textContent = 'نشط ومشفر';
-
+        setConnectionStatus(true);
         await Promise.all([fetchTransactions(), fetchTrxPrice()]);
       } catch (e) {
         console.error(e);
-        document.getElementById('networkBadge').textContent = 'غير متصل';
-        showToast('تعذر تحديث الرصيد، تحقق من الإنترنت');
+        setConnectionStatus(false, e.message);
+        document.getElementById('txListHome').innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-red-400">تعذر الاتصال بالشبكة (${e.message})</div>`;
+        document.getElementById('txListFull').innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-red-400">تعذر الاتصال بالشبكة (${e.message})</div>`;
       } finally {
         icon.classList.remove('animate-spin');
       }
