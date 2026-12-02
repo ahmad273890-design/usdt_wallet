@@ -158,7 +158,7 @@
         <!-- Recent Transactions Preview -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-200">آخر عمليات USDT</h3>
+            <h3 class="text-sm font-extrabold text-slate-200">آخر العمليات (USDT و TRX)</h3>
             <button onclick="switchTab('activity')" class="text-[11px] text-amber-400 font-bold">عرض الكل ←</button>
           </div>
           <div id="txListHome" class="space-y-2.5">
@@ -183,7 +183,7 @@
         </div>
 
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-200">سجل معاملات TRC20 الكامل</h3>
+          <h3 class="text-sm font-extrabold text-slate-200">سجل المعاملات الكامل</h3>
           <button onclick="refreshBalances()" class="text-xs text-emerald-400 font-bold">تحديث السجل</button>
         </div>
 
@@ -234,7 +234,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.3.0 Pro</span>
+            <span class="font-mono text-slate-300">v1.3.1 Pro</span>
           </div>
         </div>
 
@@ -527,48 +527,91 @@
       const homeList = document.getElementById('txListHome');
       const fullList = document.getElementById('txListFull');
       try {
-        const res = await fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions/trc20?limit=20&contract_address=${USDT_CONTRACT}`);
-        const json = await res.json();
-        const txs = json.data || [];
+        const [trc20Res, trxRes] = await Promise.all([
+          fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions/trc20?limit=20&contract_address=${USDT_CONTRACT}`),
+          fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions?limit=20`)
+        ]);
 
-        if (txs.length === 0) {
-          const emptyHtml = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">لا توجد عمليات USDT مسجلة على هذا العنوان بعد.</div>`;
+        const trc20Json = await trc20Res.json();
+        const trxJson = await trxRes.json();
+
+        const usdtTxs = (trc20Json.data || []).map(tx => ({
+          symbol: 'USDT',
+          isIncoming: tx.to === currentAddress,
+          amount: Number(tx.value) / 1e6,
+          peer: tx.to === currentAddress ? tx.from : tx.to,
+          timestamp: tx.block_timestamp
+        }));
+
+        const myHexAddr = tronWebInstance.address.toHex(currentAddress).toLowerCase();
+        const nativeTxs = [];
+
+        (trxJson.data || []).forEach(tx => {
+          const contract = tx.raw_data?.contract?.[0];
+          if (contract && contract.type === 'TransferContract') {
+            const val = contract.parameter?.value || {};
+            const ownerHex = (val.owner_address || '').toLowerCase();
+            const toHex = (val.to_address || '').toLowerCase();
+            const amountTrx = (val.amount || 0) / 1e6;
+
+            // Filter out tiny spam dust transactions (< 0.01 TRX)
+            if (amountTrx >= 0.01) {
+              const isIncoming = toHex === myHexAddr;
+              const peerHex = isIncoming ? ownerHex : toHex;
+              nativeTxs.push({
+                symbol: 'TRX',
+                isIncoming: isIncoming,
+                amount: amountTrx,
+                peer: tronWebInstance.address.fromHex(peerHex),
+                timestamp: tx.block_timestamp
+              });
+            }
+          }
+        });
+
+        const allTxs = [...usdtTxs, ...nativeTxs].sort((a, b) => b.timestamp - a.timestamp);
+
+        if (allTxs.length === 0) {
+          const emptyHtml = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">لا توجد عمليات مسجلة على هذا العنوان بعد.</div>`;
           homeList.innerHTML = emptyHtml;
           fullList.innerHTML = emptyHtml;
           return;
         }
 
         const renderTx = (tx) => {
-          const isIncoming = tx.to === currentAddress;
-          const amount = (Number(tx.value) / 1e6).toFixed(2);
-          const peer = isIncoming ? tx.from : tx.to;
-          const shortPeer = peer.slice(0, 6) + '...' + peer.slice(-5);
-          const dateStr = new Date(tx.block_timestamp).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const amountStr = tx.amount.toFixed(2);
+          const shortPeer = tx.peer.slice(0, 6) + '...' + tx.peer.slice(-5);
+          const dateStr = new Date(tx.timestamp).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const isUsdt = tx.symbol === 'USDT';
 
           return `
             <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${isIncoming ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">
-                  ${isIncoming ? '↓' : '↑'}
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${tx.isIncoming ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">
+                  ${tx.isIncoming ? '↓' : '↑'}
                 </div>
                 <div>
-                  <div class="text-xs font-bold">${isIncoming ? 'استلام USDT' : 'إرسال USDT'}</div>
+                  <div class="text-xs font-bold flex items-center gap-1.5">
+                    <span>${tx.isIncoming ? 'استلام' : 'إرسال'} ${tx.symbol}</span>
+                    <span class="text-[9px] px-1.5 py-0.2 rounded ${isUsdt ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${tx.symbol}</span>
+                  </div>
                   <div class="text-[11px] text-slate-400 font-mono ltr">${shortPeer} • ${dateStr}</div>
                 </div>
               </div>
               <div class="text-left ltr">
-                <div class="text-xs font-extrabold ${isIncoming ? 'text-emerald-400' : 'text-slate-200'}">
-                  ${isIncoming ? '+' : '-'}${amount}
+                <div class="text-xs font-extrabold ${tx.isIncoming ? 'text-emerald-400' : 'text-slate-200'}">
+                  ${tx.isIncoming ? '+' : '-'}${amountStr}
                 </div>
-                <div class="text-[10px] text-slate-500">USDT</div>
+                <div class="text-[10px] text-slate-500">${tx.symbol}</div>
               </div>
             </div>
           `;
         };
 
-        homeList.innerHTML = txs.slice(0, 3).map(renderTx).join('');
-        fullList.innerHTML = txs.map(renderTx).join('');
+        homeList.innerHTML = allTxs.slice(0, 4).map(renderTx).join('');
+        fullList.innerHTML = allTxs.map(renderTx).join('');
       } catch (err) {
+        console.error(err);
         const errHtml = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">تعذر جلب سجل المعاملات حالياً.</div>`;
         homeList.innerHTML = errHtml;
         fullList.innerHTML = errHtml;
