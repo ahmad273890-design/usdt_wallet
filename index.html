@@ -527,9 +527,23 @@
             <span data-i18n="proxy_status" class="text-slate-400">حالة الخادم الوسيط</span>
             <span id="proxyStatusText" class="font-bold text-amber-400">...</span>
           </div>
+          <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between py-2.5 border-b border-white/5 hover:bg-white/5 rounded-xl px-1 transition">
+            <span class="flex items-center gap-2 text-slate-300 font-semibold">
+              <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span data-i18n="privacy_policy_link">سياسة الخصوصية</span>
+            </span>
+            <span class="flex items-center gap-1 font-bold text-amber-400">
+              <span data-i18n="btn_view_policy">عرض</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </span>
+          </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v2.2.0 AssetsList</span>
+            <span class="font-mono text-slate-300">v2.2.1 PrivacyLink</span>
           </div>
         </div>
 
@@ -865,6 +879,8 @@
         info_title: 'معلومات المحفظة والشبكة',
         supported_assets: 'العملات المدعومة',
         proxy_status: 'حالة الخادم الوسيط',
+        privacy_policy_link: 'سياسة الخصوصية',
+        btn_view_policy: 'عرض',
         app_version: 'إصدار التطبيق',
         btn_logout: 'تسجيل الخروج وحذف المحفظة من هذا الجهاز',
         nav_wallet: 'المحفظة',
@@ -982,6 +998,8 @@
         info_title: 'Wallet & Network Info',
         supported_assets: 'Supported Assets',
         proxy_status: 'Gateway Status',
+        privacy_policy_link: 'Privacy Policy',
+        btn_view_policy: 'View',
         app_version: 'App Version',
         btn_logout: 'Log Out & Remove Wallet from Device',
         nav_wallet: 'Wallet',
@@ -1099,6 +1117,8 @@
         info_title: 'Wallet- & Netzwerkinfo',
         supported_assets: 'Unterstützte Assets',
         proxy_status: 'Gateway-Status',
+        privacy_policy_link: 'Datenschutzerklärung',
+        btn_view_policy: 'Ansehen',
         app_version: 'App-Version',
         btn_logout: 'Abmelden & Wallet vom Gerät löschen',
         nav_wallet: 'Wallet',
@@ -1216,6 +1236,8 @@
         info_title: 'Информация о кошельке и сети',
         supported_assets: 'Поддерживаемые активы',
         proxy_status: 'Статус шлюза',
+        privacy_policy_link: 'Политика конфиденциальности',
+        btn_view_policy: 'Открыть',
         app_version: 'Версия приложения',
         btn_logout: 'Выйти и удалить кошелёк с устройства',
         nav_wallet: 'Кошелёк',
@@ -2006,7 +2028,6 @@
           document.getElementById('trxPriceDisplay').textContent = '$' + price.toFixed(4);
           document.getElementById('trxUsdValue').textContent = '$' + trxUsd.toFixed(2);
 
-          // Update TRON row in Home Tokens list
           const rowPriceEl = document.getElementById('tokenRowTrxPrice');
           const rowUsdEl = document.getElementById('tokenRowTrxUsd');
           const rowChgEl = document.getElementById('tokenRowTrxChange');
@@ -2056,7 +2077,6 @@
         document.getElementById('trxBalance').textContent = trxVal.toFixed(2);
         document.getElementById('usdtBalance').textContent = formattedUsdt;
 
-        // Update Home Tokens Rows
         const rowUsdtAmt = document.getElementById('tokenRowUsdtAmt');
         const rowUsdtUsd = document.getElementById('tokenRowUsdtUsd');
         const rowTrxAmt = document.getElementById('tokenRowTrxAmt');
