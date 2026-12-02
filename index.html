@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#070a12" />
   <title>محفظة USDT TRC20 | شبكة TRON</title>
 
   <!-- Google Fonts: Cairo -->
@@ -20,45 +20,61 @@
 
   <style>
     * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #090d16; color: #f8fafc; overflow-x: hidden; }
-    .glass-card { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    body { background-color: #070a12; color: #f8fafc; overflow-x: hidden; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.88) 0%, rgba(11, 15, 25, 0.94) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .hero-card {
+      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.18), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.14), transparent 55%),
+                  linear-gradient(145deg, #111827 0%, #0b0f19 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
     .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
     .emerald-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .nav-glass {
+      background: rgba(13, 19, 33, 0.92);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.75);
+    }
     .ltr { direction: ltr; unicode-bidi: embed; }
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between max-w-md mx-auto relative pb-6">
+<body class="min-h-screen flex flex-col max-w-md mx-auto relative pb-28">
 
   <!-- Top Header -->
-  <header class="px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-[#090d16]/90 backdrop-blur-md">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl emerald-gradient flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
+  <header class="px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-[#070a12]/85 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl emerald-gradient flex items-center justify-center font-extrabold text-lg text-white shadow-lg shadow-emerald-500/25">
         ₮
       </div>
       <div>
-        <h1 class="text-base font-bold leading-tight">محفظة USDT</h1>
-        <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+        <h1 class="text-base font-extrabold leading-tight tracking-tight">محفظة USDT</h1>
+        <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          شبكة TRON (TRC20)
+          TRON Mainnet • TRC20
         </span>
       </div>
     </div>
-    <button onclick="openSettingsModal()" class="p-2.5 rounded-xl glass-card text-slate-300 hover:text-white active:scale-95 transition" title="إعدادات المحفظة">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    </button>
+
+    <div class="flex items-center gap-2">
+      <span id="networkBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400">
+        متصل
+      </span>
+    </div>
   </header>
 
   <!-- Main Content -->
-  <main class="px-5 flex-1 space-y-5">
+  <main class="px-5 flex-1 space-y-5 pt-1">
 
     <!-- Onboarding View (Shown if no wallet exists) -->
     <section id="onboardingView" class="hidden glass-card rounded-3xl p-6 text-center space-y-5 mt-6">
-      <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-3xl font-extrabold shadow-xl shadow-emerald-500/20">
+      <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-3xl font-extrabold shadow-xl shadow-emerald-500/25">
         ₮
       </div>
       <div class="space-y-1.5">
@@ -82,76 +98,185 @@
       </div>
     </section>
 
-    <!-- Wallet Dashboard View -->
-    <div id="walletView" class="hidden space-y-5">
+    <!-- Authenticated App Views -->
+    <div id="appShell" class="hidden space-y-5">
 
-      <!-- Balance Card -->
-      <section class="glass-card rounded-3xl p-5 relative overflow-hidden">
-        <div class="absolute -top-12 -left-12 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl"></div>
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-xs text-slate-400 font-semibold">إجمالي رصيد USDT</span>
-          <button onclick="refreshBalances()" id="refreshBtn" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-semibold">
-            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      <!-- TAB 1: WALLET HOME -->
+      <div id="tab-wallet" class="space-y-5">
+
+        <!-- Hero Balance Card -->
+        <section class="hero-card rounded-3xl p-5 relative overflow-hidden shadow-2xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-slate-400 font-semibold">إجمالي الرصيد المتاح</span>
+            <button onclick="refreshBalances()" class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-emerald-400 flex items-center gap-1.5 font-bold active:scale-95 transition">
+              <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              تحديث
+            </button>
+          </div>
+
+          <div class="flex items-baseline gap-2 my-2.5">
+            <span id="usdtBalance" class="text-4xl font-extrabold tracking-tight ltr text-white">0.00</span>
+            <span class="text-sm font-extrabold text-emerald-400">USDT</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-3.5 mt-3 border-t border-white/10 text-xs">
+            <span class="text-slate-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              طاقة الشبكة (TRX):
+            </span>
+            <span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
+          </div>
+
+          <!-- Address Pill -->
+          <div onclick="copyAddress()" class="mt-4 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-2 overflow-hidden">
+              <span class="text-[11px] text-slate-400 shrink-0">عنوانك:</span>
+              <span id="walletAddressShort" class="text-xs font-mono text-slate-200 truncate ltr">T...</span>
+            </div>
+            <span class="text-[11px] text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg">نسخ</span>
+          </div>
+        </section>
+
+        <!-- Primary Action Buttons -->
+        <section class="grid grid-cols-2 gap-3">
+          <button onclick="openSendModal()" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
+            <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
-            تحديث
+            إرسال USDT
+          </button>
+          <button onclick="openReceiveModal()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            استلام (QR)
+          </button>
+        </section>
+
+        <!-- Recent Transactions Preview -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-200">آخر العمليات</h3>
+            <button onclick="switchTab('activity')" class="text-[11px] text-amber-400 font-bold">عرض الكل ←</button>
+          </div>
+          <div id="txListHome" class="space-y-2.5">
+            <div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
+              جاري تحميل سجل العمليات...
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: ACTIVITY & MARKET -->
+      <div id="tab-activity" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-slate-400 block">سعر عملة رسوم الشبكة (TRX)</span>
+            <span id="trxPriceDisplay" class="text-lg font-extrabold text-amber-400 ltr">$0.0000</span>
+          </div>
+          <div class="text-left">
+            <span class="text-[11px] text-slate-400 block">قيمة رصيدك من TRX</span>
+            <span id="trxUsdValue" class="text-sm font-bold text-slate-200 ltr">$0.00</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-200">سجل معاملات TRC20 الكامل</h3>
+          <button onclick="refreshBalances()" class="text-xs text-emerald-400 font-bold">تحديث السجل</button>
+        </div>
+
+        <div id="txListFull" class="space-y-2.5">
+          <div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
+            جاري تحميل السجل...
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SETTINGS & SECURITY -->
+      <div id="tab-settings" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold">النسخ الاحتياطي والمفتاح الخاص</h3>
+              <p class="text-[11px] text-slate-400">احفظ المفتاح الخاص لاستعادة أموالك في أي وقت</p>
+            </div>
+          </div>
+
+          <div class="bg-black/50 p-3.5 rounded-2xl border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">المفتاح الخاص (Private Key):</span>
+              <button onclick="togglePrivateKeyVisibility()" id="togglePkBtn" class="text-[11px] text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10">إظهار</button>
+            </div>
+            <p id="privateKeyDisplay" class="text-xs font-mono break-all text-slate-500 ltr select-all">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
+          </div>
+
+          <button onclick="copyPrivateKey()" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
+            نسخ المفتاح الخاص للحفظ
           </button>
         </div>
 
-        <div class="flex items-baseline gap-2 my-2">
-          <span id="usdtBalance" class="text-3xl font-extrabold tracking-tight ltr">0.00</span>
-          <span class="text-sm font-bold text-emerald-400">USDT</span>
-        </div>
-
-        <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-800/80 text-xs">
-          <span class="text-slate-400">رصيد رسوم الشبكة (TRX):</span>
-          <span class="font-bold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
-        </div>
-
-        <!-- Address Pill -->
-        <div onclick="copyAddress()" class="mt-4 bg-slate-950/70 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
-          <div class="flex items-center gap-2 overflow-hidden">
-            <span class="text-[11px] text-slate-400 shrink-0">عنوانك:</span>
-            <span id="walletAddressShort" class="text-xs font-mono text-slate-200 truncate ltr">T...</span>
+        <!-- Network & Wallet Info -->
+        <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
+          <h4 class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
+          <div class="flex justify-between py-2 border-b border-white/5">
+            <span class="text-slate-400">الشبكة المعتمدة</span>
+            <span class="font-bold text-emerald-400">TRON (TRC20)</span>
           </div>
-          <span class="text-[11px] text-emerald-400 font-bold shrink-0">نسخ</span>
-        </div>
-      </section>
-
-      <!-- Action Buttons -->
-      <section class="grid grid-cols-2 gap-3">
-        <button onclick="openSendModal()" class="py-3.5 rounded-2xl emerald-gradient font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
-          <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-          إرسال USDT
-        </button>
-        <button onclick="openReceiveModal()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
-          استلام (QR)
-        </button>
-      </section>
-
-      <!-- Recent Transactions -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-200">آخر العمليات (TRC20)</h3>
-          <span id="txCountBadge" class="text-[11px] text-slate-400">مباشر من الشبكة</span>
-        </div>
-        <div id="txList" class="space-y-2.5">
-          <div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">
-            جاري تحميل سجل العمليات...
+          <div class="flex justify-between py-2 border-b border-white/5">
+            <span class="text-slate-400">حالة الخادم الوسيط</span>
+            <span id="proxyStatusText" class="font-bold text-emerald-400">نشط ومشفر</span>
+          </div>
+          <div class="flex justify-between py-2">
+            <span class="text-slate-400">إصدار التطبيق</span>
+            <span class="font-mono text-slate-300">v1.2.0 Pro</span>
           </div>
         </div>
-      </section>
+
+        <!-- Danger Zone -->
+        <button onclick="logoutWallet()" class="w-full py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-extrabold text-xs active:scale-[0.98] transition">
+          تسجيل الخروج وحذف المحفظة من هذا الجهاز
+        </button>
+      </div>
 
     </div>
   </main>
 
+  <!-- Floating Bottom Navigation Bar -->
+  <nav id="bottomNav" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto nav-glass rounded-3xl p-1.5 z-30">
+    <div class="grid grid-cols-3 gap-1">
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-emerald-500/15 text-emerald-400 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        </svg>
+        <span class="text-[11px] font-extrabold">المحفظة</span>
+      </button>
+
+      <button onclick="switchTab('activity')" id="nav-activity" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+        </svg>
+        <span class="text-[11px] font-bold">السجل والأسعار</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[11px] font-bold">الإعدادات</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
   </div>
 
   <!-- Send Modal -->
@@ -203,34 +328,7 @@
     </div>
   </div>
 
-  <!-- Settings & Backup Modal -->
-  <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
-    <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">النسخ الاحتياطي والأمان</h3>
-        <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-      </div>
-      <div class="space-y-3">
-        <p class="text-xs text-slate-300 leading-relaxed">احفظ مفتاحك الخاص في مكان آمن؛ أي شخص يملك هذا المفتاح يمكنه التحكم بأموالك بالكامل.</p>
-        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] text-slate-400">المفتاح الخاص (Private Key):</span>
-            <button onclick="togglePrivateKeyVisibility()" id="togglePkBtn" class="text-[11px] text-amber-400 font-bold">إظهار</button>
-          </div>
-          <p id="privateKeyDisplay" class="text-xs font-mono break-all text-slate-500 ltr">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
-        </div>
-        <button onclick="copyPrivateKey()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs">
-          نسخ المفتاح الخاص
-        </button>
-        <button onclick="logoutWallet()" class="w-full py-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 font-bold text-xs">
-          تسجيل الخروج وحذف المحفظة من هذا الجهاز
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // Cloudflare Worker Proxy URL (Protects your TronGrid API Key)
     const WORKER_URL = 'https://usdt-wallet.ahmad273890.workers.dev';
     const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
     const STORAGE_KEY = 'trc20_wallet_pk_v1';
@@ -239,6 +337,7 @@
     let currentAddress = '';
     let currentPrivateKey = '';
     let currentUsdtBalance = 0;
+    let currentTrxBalance = 0;
     let pkVisible = false;
 
     function showToast(msg) {
@@ -246,6 +345,28 @@
       toast.textContent = msg;
       toast.classList.remove('opacity-0');
       setTimeout(() => toast.classList.add('opacity-0'), 2800);
+    }
+
+    function switchTab(tabName) {
+      ['wallet', 'activity', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        const btn = document.getElementById('nav-' + t);
+        btn.classList.remove('bg-emerald-500/15', 'text-emerald-400');
+        btn.classList.add('text-slate-400');
+      });
+
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('nav-' + tabName);
+      activeBtn.classList.remove('text-slate-400');
+      activeBtn.classList.add('bg-emerald-500/15', 'text-emerald-400');
+
+      if (tabName === 'settings') {
+        pkVisible = false;
+        document.getElementById('privateKeyDisplay').textContent = '••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••';
+        document.getElementById('privateKeyDisplay').classList.add('text-slate-500');
+        document.getElementById('privateKeyDisplay').classList.remove('text-amber-300');
+        document.getElementById('togglePkBtn').textContent = 'إظهار';
+      }
     }
 
     function initTronWeb(privateKey) {
@@ -264,7 +385,8 @@
         showDashboard();
       } else {
         document.getElementById('onboardingView').classList.remove('hidden');
-        document.getElementById('walletView').classList.add('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('bottomNav').classList.add('hidden');
       }
     }
 
@@ -299,7 +421,8 @@
 
     function showDashboard() {
       document.getElementById('onboardingView').classList.add('hidden');
-      document.getElementById('walletView').classList.remove('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
 
       const shortAddr = currentAddress.slice(0, 8) + '...' + currentAddress.slice(-6);
       document.getElementById('walletAddressShort').textContent = shortAddr;
@@ -312,18 +435,28 @@
       refreshBalances();
     }
 
+    async function fetchTrxPrice() {
+      try {
+        const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=TRXUSDT');
+        const data = await res.json();
+        const price = parseFloat(data.price);
+        if (!isNaN(price)) {
+          document.getElementById('trxPriceDisplay').textContent = '$' + price.toFixed(4);
+          document.getElementById('trxUsdValue').textContent = '$' + (currentTrxBalance * price).toFixed(2);
+        }
+      } catch (e) {}
+    }
+
     async function refreshBalances() {
       if (!tronWebInstance || !currentAddress) return;
       const icon = document.getElementById('refreshIcon');
       icon.classList.add('animate-spin');
 
       try {
-        // Fetch TRX balance
         const trxSun = await tronWebInstance.trx.getBalance(currentAddress);
-        const trxVal = (trxSun / 1e6).toFixed(2);
-        document.getElementById('trxBalance').textContent = trxVal;
+        currentTrxBalance = trxSun / 1e6;
+        document.getElementById('trxBalance').textContent = currentTrxBalance.toFixed(2);
 
-        // Fetch USDT TRC20 balance
         const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
         const rawUsdt = await contract.balanceOf(currentAddress).call();
         const usdtVal = Number(rawUsdt.toString()) / 1e6;
@@ -333,28 +466,35 @@
           maximumFractionDigits: 2
         });
 
-        await fetchTransactions();
+        document.getElementById('networkBadge').textContent = 'متصل';
+        document.getElementById('proxyStatusText').textContent = 'نشط ومشفر';
+
+        await Promise.all([fetchTransactions(), fetchTrxPrice()]);
       } catch (e) {
         console.error(e);
-        showToast('تعذر تحديث الرصيد، تحقق من الاتصال');
+        document.getElementById('networkBadge').textContent = 'غير متصل';
+        showToast('تعذر تحديث الرصيد، تحقق من الإنترنت');
       } finally {
         icon.classList.remove('animate-spin');
       }
     }
 
     async function fetchTransactions() {
-      const listEl = document.getElementById('txList');
+      const homeList = document.getElementById('txListHome');
+      const fullList = document.getElementById('txListFull');
       try {
-        const res = await fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions/trc20?limit=15&contract_address=${USDT_CONTRACT}`);
+        const res = await fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions/trc20?limit=20&contract_address=${USDT_CONTRACT}`);
         const json = await res.json();
         const txs = json.data || [];
 
         if (txs.length === 0) {
-          listEl.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">لا توجد عمليات USDT مسجلة على هذا العنوان بعد.</div>`;
+          const emptyHtml = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">لا توجد عمليات USDT مسجلة على هذا العنوان بعد.</div>`;
+          homeList.innerHTML = emptyHtml;
+          fullList.innerHTML = emptyHtml;
           return;
         }
 
-        listEl.innerHTML = txs.map(tx => {
+        const renderTx = (tx) => {
           const isIncoming = tx.to === currentAddress;
           const amount = (Number(tx.value) / 1e6).toFixed(2);
           const peer = isIncoming ? tx.from : tx.to;
@@ -380,9 +520,14 @@
               </div>
             </div>
           `;
-        }).join('');
+        };
+
+        homeList.innerHTML = txs.slice(0, 3).map(renderTx).join('');
+        fullList.innerHTML = txs.map(renderTx).join('');
       } catch (err) {
-        listEl.innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">تعذر جلب سجل المعاملات حالياً.</div>`;
+        const errHtml = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">تعذر جلب سجل المعاملات حالياً.</div>`;
+        homeList.innerHTML = errHtml;
+        fullList.innerHTML = errHtml;
       }
     }
 
@@ -410,7 +555,7 @@
       try {
         const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
         const amountSun = Math.round(amount * 1e6);
-        const txId = await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
+        await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
         closeModal('sendModal');
         document.getElementById('sendToInput').value = '';
         document.getElementById('sendAmountInput').value = '';
@@ -461,13 +606,6 @@
 
     function openSendModal() { document.getElementById('sendModal').classList.remove('hidden'); }
     function openReceiveModal() { document.getElementById('receiveModal').classList.remove('hidden'); }
-    function openSettingsModal() {
-      if (!currentPrivateKey) return;
-      pkVisible = false;
-      document.getElementById('privateKeyDisplay').textContent = '••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••';
-      document.getElementById('togglePkBtn').textContent = 'إظهار';
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     window.addEventListener('DOMContentLoaded', loadApp);
