@@ -13,6 +13,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.2/dist/TronWeb.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <style>
     * { font-family: 'Cairo', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -36,7 +37,6 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.75);
     }
-    /* Luxury 3D Language Pill & Cards */
     .lang-pill-3d {
       background: linear-gradient(145deg, #162033 0%, #0b101d 100%);
       border: 1px solid rgba(245, 158, 11, 0.35);
@@ -94,22 +94,16 @@
   <!-- LUXURY 3D LANGUAGE SELECTOR MODAL -->
   <div id="languageModal" onclick="if(event.target===this) closeLanguageModal()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
     <div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden">
-      <!-- Top Decorative Handle -->
       <div class="w-12 h-1.5 rounded-full bg-amber-400/30 mx-auto -mt-1"></div>
-
       <div class="flex items-center justify-between">
         <div>
           <h3 data-i18n="lang_modal_title" class="text-base font-extrabold text-white tracking-tight">اختر لغة الواجهة</h3>
           <p data-i18n="lang_modal_sub" class="text-[11px] text-amber-300/80 font-semibold">تتغير اللغة والاتجاه فوراً بدقة عالية</p>
         </div>
-        <button onclick="closeLanguageModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center text-sm active:scale-90 transition">
-          ✕
-        </button>
+        <button onclick="closeLanguageModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center text-sm active:scale-90 transition">✕</button>
       </div>
 
-      <!-- 3D Language Cards Grid -->
       <div class="grid grid-cols-1 gap-3.5 pt-1">
-        <!-- Arabic -->
         <button id="langCard-ar" onclick="selectLuxuryLanguage('ar')" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right">
           <div class="flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20 flex items-center justify-center bg-[#006C35]">
@@ -127,7 +121,6 @@
           <div id="langCheck-ar" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
         </button>
 
-        <!-- English -->
         <button id="langCard-en" onclick="selectLuxuryLanguage('en')" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20">
@@ -149,7 +142,6 @@
           <div id="langCheck-en" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
         </button>
 
-        <!-- German -->
         <button id="langCard-de" onclick="selectLuxuryLanguage('de')" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20">
@@ -167,7 +159,6 @@
           <div id="langCheck-de" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
         </button>
 
-        <!-- Russian -->
         <button id="langCard-ru" onclick="selectLuxuryLanguage('ru')" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20">
@@ -211,7 +202,6 @@
         <p id="pinSubtitle" class="text-xs text-slate-400">أدخل الرمز المكون من 4 أرقام للمتابعة</p>
       </div>
 
-      <!-- 4 PIN Dots -->
       <div id="pinDotsContainer" class="flex items-center justify-center gap-4 py-2 ltr">
         <span id="dot-0" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
         <span id="dot-1" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
@@ -219,7 +209,6 @@
         <span id="dot-3" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></span>
       </div>
 
-      <!-- Keypad -->
       <div class="grid grid-cols-3 gap-3 pt-2 ltr">
         <button onclick="pressPinKey('1')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">1</button>
         <button onclick="pressPinKey('2')" class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition">2</button>
@@ -257,7 +246,6 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- Luxury 3D Language Trigger Button -->
       <button onclick="openLanguageModal()" class="lang-pill-3d px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300">
         <span id="headerFlagIcon" class="w-4 h-4 rounded-full overflow-hidden inline-flex shrink-0 border border-white/25"></span>
         <span id="headerLangCode">AR</span>
@@ -471,7 +459,7 @@
           </div>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v1.6.0 Dynamic</span>
+            <span class="font-mono text-slate-300">v2.0.0 Pro</span>
           </div>
         </div>
 
@@ -511,12 +499,12 @@
   </nav>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-[70] whitespace-nowrap">
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-[80] whitespace-nowrap">
   </div>
 
-  <!-- Send Modal -->
-  <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
-    <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+  <!-- Send Modal (Enhanced with Address Book, QR Scanner & Smart Gas Estimator) -->
+  <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 data-i18n="send_modal_title" class="text-base font-extrabold">إرسال أموال (شبكة TRON)</h3>
         <button onclick="closeModal('sendModal')" class="text-slate-400 hover:text-white p-1">✕</button>
@@ -533,10 +521,42 @@
       </div>
 
       <div class="space-y-3">
+        <!-- Recipient Address + QR Scanner + Address Book Buttons -->
         <div>
-          <label data-i18n="recipient_label" class="text-xs text-slate-400 mb-1 block">عنوان المستلم (يبدأ بحرف T):</label>
-          <input id="sendToInput" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr focus:outline-none focus:border-emerald-500" />
+          <div class="flex items-center justify-between mb-1">
+            <label data-i18n="recipient_label" class="text-xs text-slate-400">عنوان المستلم (يبدأ بحرف T):</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleAddressBookDrawer()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold flex items-center gap-1 hover:bg-amber-500/25 transition">
+                <span>📒</span>
+                <span data-i18n="btn_contacts">جهات الاتصال</span>
+              </button>
+              <button type="button" onclick="openQrScannerModal()" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-bold flex items-center gap-1 hover:bg-emerald-500/25 transition">
+                <span>📷</span>
+                <span data-i18n="btn_scan_qr">مسح QR</span>
+              </button>
+            </div>
+          </div>
+
+          <input id="sendToInput" oninput="handleRecipientAddressChange()" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr focus:outline-none focus:border-emerald-500" />
+
+          <!-- Address Book Drawer -->
+          <div id="addressBookDrawer" class="hidden mt-2 bg-slate-950/95 border border-amber-500/25 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span data-i18n="saved_contacts_title" class="text-[11px] font-extrabold text-amber-300">دفتر العناوين المحفوظة</span>
+              <button type="button" onclick="toggleAddContactForm()" data-i18n="btn_new_contact" class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg">+ حفظ العنوان الحالي</button>
+            </div>
+
+            <!-- Save New Contact Inline Form -->
+            <div id="addContactForm" class="hidden flex gap-1.5 pt-1">
+              <input id="newContactName" type="text" data-i18n-placeholder="contact_name_ph" placeholder="اسم المستلم (مثلاً: شركة التوريد)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-amber-400" />
+              <button type="button" onclick="saveCurrentRecipientContact()" data-i18n="btn_save" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs">حفظ</button>
+            </div>
+
+            <div id="addressBookList" class="max-h-32 overflow-y-auto space-y-1.5"></div>
+          </div>
         </div>
+
+        <!-- Amount Input -->
         <div>
           <div class="flex justify-between text-xs mb-1">
             <label id="sendAmountLabel" class="text-slate-400">Amount:</label>
@@ -545,11 +565,15 @@
           <input id="sendAmountInput" oninput="updateSendSummary()" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <!-- Fee & Total Summary Box -->
+        <!-- Fee & Smart Gas Estimator Summary Box -->
         <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
           <div class="flex justify-between text-slate-400">
             <span data-i18n="service_fee_label">رسوم الخدمة (المنصة):</span>
             <span id="serviceFeeDisplay" class="font-bold text-amber-400 ltr">0.50 USDT</span>
+          </div>
+          <div id="smartGasRow" class="flex justify-between text-slate-400">
+            <span data-i18n="network_gas_label">طاقة الشبكة المقدّرة:</span>
+            <span id="smartGasDisplay" class="font-bold text-emerald-400 ltr">~14 - 28 TRX</span>
           </div>
           <div class="flex justify-between text-slate-200 font-extrabold pt-1 border-t border-white/5">
             <span data-i18n="total_deduct_label">الإجمالي المخصوم:</span>
@@ -562,6 +586,70 @@
 
         <button id="confirmSendBtn" onclick="executeSend()" data-i18n="btn_confirm_send" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20">
           تأكيد وإرسال الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR SCANNER MODAL -->
+  <div id="qrScannerModal" class="fixed inset-0 bg-black/95 z-[65] hidden flex flex-col items-center justify-between p-6">
+    <div class="w-full max-w-md flex items-center justify-between pt-2">
+      <h3 data-i18n="scan_modal_title" class="text-base font-extrabold text-white">مسح رمز الاستجابة (QR)</h3>
+      <button onclick="closeQrScannerModal()" class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center text-sm">✕</button>
+    </div>
+
+    <div class="relative w-full max-w-xs aspect-square rounded-3xl overflow-hidden border-2 border-emerald-400 shadow-2xl shadow-emerald-500/20 bg-slate-950 my-auto">
+      <video id="qrVideo" class="w-full h-full object-cover" playsinline muted></video>
+      <canvas id="qrCanvas" class="hidden"></canvas>
+      <div class="absolute inset-8 border-2 border-amber-400/80 rounded-2xl pointer-events-none"></div>
+    </div>
+
+    <p data-i18n="scan_modal_hint" class="text-xs text-slate-300 text-center pb-4">وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON</p>
+  </div>
+
+  <!-- SHAREABLE TRANSACTION RECEIPT MODAL -->
+  <div id="receiptModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden flex items-end sm:items-center justify-center p-4">
+    <div class="hero-card animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-amber-400 tracking-wide">TRON WALLET RECEIPT</span>
+        <button onclick="closeModal('receiptModal')" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="text-center space-y-2 py-2">
+        <div class="w-14 h-14 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-2xl text-white shadow-lg shadow-emerald-500/30">
+          ✓
+        </div>
+        <h3 data-i18n="receipt_title" class="text-lg font-extrabold text-white">تم التحويل بنجاح</h3>
+        <div id="receiptAmountDisplay" class="text-3xl font-extrabold text-emerald-400 ltr">0.00 USDT</div>
+      </div>
+
+      <div class="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-2.5 text-xs">
+        <div class="flex justify-between gap-3">
+          <span data-i18n="receipt_to" class="text-slate-400 shrink-0">إلى العنوان:</span>
+          <span id="receiptToDisplay" class="font-mono text-slate-200 truncate ltr">T...</span>
+        </div>
+        <div class="flex justify-between gap-3">
+          <span data-i18n="receipt_fee" class="text-slate-400 shrink-0">رسوم الخدمة:</span>
+          <span id="receiptFeeDisplay" class="font-bold text-amber-400 ltr">0.50 USDT</span>
+        </div>
+        <div class="flex justify-between gap-3">
+          <span data-i18n="receipt_date" class="text-slate-400 shrink-0">التاريخ والوقت:</span>
+          <span id="receiptDateDisplay" class="text-slate-200 ltr">--</span>
+        </div>
+        <div class="flex justify-between gap-3">
+          <span data-i18n="receipt_txid" class="text-slate-400 shrink-0">رقم العملية (TXID):</span>
+          <span id="receiptTxIdDisplay" class="font-mono text-emerald-400 truncate ltr">--</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button onclick="shareTransactionReceipt()" class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
+          <span>📤</span>
+          <span data-i18n="btn_share_receipt">مشاركة الإيصال</span>
+        </button>
+        <button onclick="copyTransactionReceipt()" class="py-3 rounded-2xl glass-card hover:bg-slate-800 font-extrabold text-xs text-amber-300 flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <span>📋</span>
+          <span data-i18n="btn_copy_receipt">نسخ الإيصال</span>
         </button>
       </div>
     </div>
@@ -597,6 +685,7 @@
     const PIN_STORAGE_KEY = 'trc20_wallet_pin_v1';
     const PIN_SKIPPED_KEY = 'trc20_wallet_pin_skipped';
     const LANG_STORAGE_KEY = 'trc20_wallet_lang_v1';
+    const CONTACTS_STORAGE_KEY = 'trc20_wallet_contacts_v1';
 
     // Dynamic Fee Configuration (Synced with Cloudflare Worker /api/fee-config)
     let DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
@@ -619,9 +708,7 @@
           DEVELOPER_FEE_WALLET = data.feeAddress;
         }
         updateSendSummary();
-      } catch (e) {
-        // Keep local default hybrid config if offline
-      }
+      } catch (e) {}
     }
 
     function calculateDynamicUsdtFee(amount) {
@@ -703,6 +790,31 @@
         nav_settings: 'الإعدادات',
         send_modal_title: 'إرسال أموال (شبكة TRON)',
         recipient_label: 'عنوان المستلم (يبدأ بحرف T):',
+        btn_contacts: 'جهات الاتصال',
+        btn_scan_qr: 'مسح QR',
+        saved_contacts_title: 'دفتر العناوين المحفوظة',
+        btn_new_contact: '+ حفظ العنوان الحالي',
+        contact_name_ph: 'اسم المستلم (مثلاً: مورد)',
+        btn_save: 'حفظ',
+        no_contacts: 'لا توجد عناوين محفوظة بعد.',
+        toast_contact_saved: 'تم حفظ العنوان في جهات الاتصال!',
+        network_gas_label: 'طاقة الشبكة المقدّرة:',
+        gas_checking: 'جاري فحص العنوان...',
+        gas_existing: '~14 TRX (عنوان مفعّل)',
+        gas_new_wallet: '~28 TRX (عنوان جديد)',
+        gas_trx_transfer: '~1.1 TRX',
+        scan_modal_title: 'مسح رمز الاستجابة (QR)',
+        scan_modal_hint: 'وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON',
+        toast_camera_err: 'تعذّر فتح الكاميرا، تأكد من منح الإذن',
+        toast_qr_detected: 'تم التقاط العنوان بنجاح!',
+        receipt_title: 'تم التحويل بنجاح',
+        receipt_to: 'إلى العنوان:',
+        receipt_fee: 'رسوم الخدمة:',
+        receipt_date: 'التاريخ والوقت:',
+        receipt_txid: 'رقم العملية (TXID):',
+        btn_share_receipt: 'مشاركة الإيصال',
+        btn_copy_receipt: 'نسخ الإيصال',
+        toast_receipt_copied: 'تم نسخ إيصال التحويل!',
         btn_max: 'الحد الأقصى',
         amount_avail: 'المبلغ (المتاح:',
         service_fee_label: 'رسوم الخدمة (المنصة):',
@@ -793,6 +905,31 @@
         nav_settings: 'Settings',
         send_modal_title: 'Send Crypto (TRON Network)',
         recipient_label: 'Recipient Address (starts with T):',
+        btn_contacts: 'Contacts',
+        btn_scan_qr: 'Scan QR',
+        saved_contacts_title: 'Saved Address Book',
+        btn_new_contact: '+ Save Current',
+        contact_name_ph: 'Contact Name (e.g. Supplier)',
+        btn_save: 'Save',
+        no_contacts: 'No saved contacts yet.',
+        toast_contact_saved: 'Contact saved to address book!',
+        network_gas_label: 'Estimated Network Gas:',
+        gas_checking: 'Checking address...',
+        gas_existing: '~14 TRX (Active USDT)',
+        gas_new_wallet: '~28 TRX (New Wallet)',
+        gas_trx_transfer: '~1.1 TRX',
+        scan_modal_title: 'Scan QR Code',
+        scan_modal_hint: 'Point your camera at a TRON wallet QR code',
+        toast_camera_err: 'Unable to access camera. Check permissions.',
+        toast_qr_detected: 'Address scanned successfully!',
+        receipt_title: 'Transfer Successful',
+        receipt_to: 'Recipient:',
+        receipt_fee: 'Service Fee:',
+        receipt_date: 'Date & Time:',
+        receipt_txid: 'Transaction ID:',
+        btn_share_receipt: 'Share Receipt',
+        btn_copy_receipt: 'Copy Receipt',
+        toast_receipt_copied: 'Transfer receipt copied!',
         btn_max: 'MAX',
         amount_avail: 'Amount (Avail:',
         service_fee_label: 'Platform Service Fee:',
@@ -883,6 +1020,31 @@
         nav_settings: 'Einstellungen',
         send_modal_title: 'Krypto senden (TRON-Netzwerk)',
         recipient_label: 'Empfängeradresse (beginnt mit T):',
+        btn_contacts: 'Kontakte',
+        btn_scan_qr: 'QR scannen',
+        saved_contacts_title: 'Gespeichertes Adressbuch',
+        btn_new_contact: '+ Aktuelle speichern',
+        contact_name_ph: 'Name (z.B. Lieferant)',
+        btn_save: 'Speichern',
+        no_contacts: 'Noch keine gespeicherten Kontakte.',
+        toast_contact_saved: 'Kontakt im Adressbuch gespeichert!',
+        network_gas_label: 'Geschätzte Netzwerk-Energie:',
+        gas_checking: 'Adresse wird geprüft...',
+        gas_existing: '~14 TRX (Aktives USDT)',
+        gas_new_wallet: '~28 TRX (Neue Wallet)',
+        gas_trx_transfer: '~1,1 TRX',
+        scan_modal_title: 'QR-Code scannen',
+        scan_modal_hint: 'Richten Sie die Kamera auf einen TRON-QR-Code',
+        toast_camera_err: 'Kamerazugriff fehlgeschlagen.',
+        toast_qr_detected: 'Adresse erfolgreich gescannt!',
+        receipt_title: 'Transfer erfolgreich',
+        receipt_to: 'Empfänger:',
+        receipt_fee: 'Servicegebühr:',
+        receipt_date: 'Datum & Uhrzeit:',
+        receipt_txid: 'Transaktions-ID:',
+        btn_share_receipt: 'Beleg teilen',
+        btn_copy_receipt: 'Beleg kopieren',
+        toast_receipt_copied: 'Transferbeleg kopiert!',
         btn_max: 'MAX',
         amount_avail: 'Betrag (Verfügbar:',
         service_fee_label: 'Plattform-Servicegebühr:',
@@ -973,6 +1135,31 @@
         nav_settings: 'Настройки',
         send_modal_title: 'Отправка средств (Сеть TRON)',
         recipient_label: 'Адрес получателя (начинается с T):',
+        btn_contacts: 'Контакты',
+        btn_scan_qr: 'Скан QR',
+        saved_contacts_title: 'Адресная книга',
+        btn_new_contact: '+ Сохранить текущий',
+        contact_name_ph: 'Имя (напр. Поставщик)',
+        btn_save: 'Сохранить',
+        no_contacts: 'Сохранённых контактов пока нет.',
+        toast_contact_saved: 'Контакт сохранён!',
+        network_gas_label: 'Энергия сети (ориентир):',
+        gas_checking: 'Проверка адреса...',
+        gas_existing: '~14 TRX (Активный USDT)',
+        gas_new_wallet: '~28 TRX (Новый кошелёк)',
+        gas_trx_transfer: '~1.1 TRX',
+        scan_modal_title: 'Сканировать QR-код',
+        scan_modal_hint: 'Наведите камеру на QR-код кошелька TRON',
+        toast_camera_err: 'Нет доступа к камере.',
+        toast_qr_detected: 'Адрес успешно отсканирован!',
+        receipt_title: 'Перевод выполнен',
+        receipt_to: 'Получатель:',
+        receipt_fee: 'Комиссия сервиса:',
+        receipt_date: 'Дата и время:',
+        receipt_txid: 'ID транзакции:',
+        btn_share_receipt: 'Поделиться чеком',
+        btn_copy_receipt: 'Копировать чек',
+        toast_receipt_copied: 'Чек перевода скопирован!',
         btn_max: 'МАКС',
         amount_avail: 'Сумма (Доступно:',
         service_fee_label: 'Комиссия сервиса:',
@@ -1017,6 +1204,10 @@
     let selectedSendAsset = 'USDT';
     let pkVisible = false;
     let isOnlineState = false;
+    let lastReceiptText = '';
+    let qrStream = null;
+    let qrScanTimer = null;
+    let gasCheckDebounce = null;
 
     // PIN State Machine
     let pinMode = 'unlock';
@@ -1026,6 +1217,207 @@
 
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.ar[key] || key;
+    }
+
+    // --- 1. ADDRESS BOOK (CONTACTS) ---
+    function getSavedContacts() {
+      try {
+        return JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderAddressBook() {
+      const listEl = document.getElementById('addressBookList');
+      const contacts = getSavedContacts();
+      if (contacts.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-2">${t('no_contacts')}</div>`;
+        return;
+      }
+      listEl.innerHTML = contacts.map((c, idx) => `
+        <div class="flex items-center justify-between bg-slate-900/90 border border-white/5 rounded-xl px-2.5 py-2 text-xs">
+          <button type="button" onclick="selectSavedContact('${c.address}')" class="flex-1 text-start overflow-hidden">
+            <div class="font-extrabold text-slate-200 truncate">${c.name}</div>
+            <div class="text-[10px] font-mono text-slate-400 truncate ltr">${c.address}</div>
+          </button>
+          <button type="button" onclick="deleteSavedContact(${idx})" class="text-red-400/80 hover:text-red-400 px-2 text-xs">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleAddressBookDrawer() {
+      const drawer = document.getElementById('addressBookDrawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        renderAddressBook();
+      }
+    }
+
+    function toggleAddContactForm() {
+      const form = document.getElementById('addContactForm');
+      form.classList.toggle('hidden');
+    }
+
+    function saveCurrentRecipientContact() {
+      const addr = document.getElementById('sendToInput').value.trim();
+      const name = document.getElementById('newContactName').value.trim();
+      if (!tronWebInstance || !tronWebInstance.isAddress(addr)) {
+        showToast(t('toast_invalid_addr'));
+        return;
+      }
+      if (!name) return;
+      const contacts = getSavedContacts().filter(c => c.address !== addr);
+      contacts.unshift({ name, address: addr });
+      localStorage.setItem(CONTACTS_STORAGE_KEY, JSON.stringify(contacts));
+      document.getElementById('newContactName').value = '';
+      document.getElementById('addContactForm').classList.add('hidden');
+      renderAddressBook();
+      showToast(t('toast_contact_saved'));
+    }
+
+    function selectSavedContact(address) {
+      document.getElementById('sendToInput').value = address;
+      document.getElementById('addressBookDrawer').classList.add('hidden');
+      handleRecipientAddressChange();
+    }
+
+    function deleteSavedContact(idx) {
+      const contacts = getSavedContacts();
+      contacts.splice(idx, 1);
+      localStorage.setItem(CONTACTS_STORAGE_KEY, JSON.stringify(contacts));
+      renderAddressBook();
+    }
+
+    // --- 2. QR CAMERA SCANNER ---
+    async function openQrScannerModal() {
+      const modal = document.getElementById('qrScannerModal');
+      const video = document.getElementById('qrVideo');
+      const canvas = document.getElementById('qrCanvas');
+      const ctx = canvas.getContext('2d');
+
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = qrStream;
+        await video.play();
+        modal.classList.remove('hidden');
+
+        const detector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+        qrScanTimer = setInterval(async () => {
+          if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+          try {
+            let rawValue = '';
+            if (detector) {
+              const barcodes = await detector.detect(video);
+              if (barcodes.length > 0) rawValue = barcodes[0].rawValue;
+            } else if (window.jsQR) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const code = jsQR(imgData.data, imgData.width, imgData.height);
+              if (code) rawValue = code.data;
+            }
+
+            if (rawValue) {
+              const match = rawValue.match(/T[1-9A-HJ-NP-Za-km-z]{33}/);
+              if (match) {
+                document.getElementById('sendToInput').value = match[0];
+                closeQrScannerModal();
+                showToast(t('toast_qr_detected'));
+                handleRecipientAddressChange();
+              }
+            }
+          } catch (err) {}
+        }, 300);
+      } catch (err) {
+        showToast(t('toast_camera_err'));
+      }
+    }
+
+    function closeQrScannerModal() {
+      if (qrScanTimer) {
+        clearInterval(qrScanTimer);
+        qrScanTimer = null;
+      }
+      if (qrStream) {
+        qrStream.getTracks().forEach(track => track.stop());
+        qrStream = null;
+      }
+      document.getElementById('qrScannerModal').classList.add('hidden');
+    }
+
+    // --- 3. SMART GAS ESTIMATOR ---
+    function handleRecipientAddressChange() {
+      const gasDisplay = document.getElementById('smartGasDisplay');
+      if (selectedSendAsset === 'TRX') {
+        gasDisplay.textContent = t('gas_trx_transfer');
+        gasDisplay.className = 'font-bold text-emerald-400 ltr';
+        return;
+      }
+
+      const to = document.getElementById('sendToInput').value.trim();
+      if (!tronWebInstance || !tronWebInstance.isAddress(to)) {
+        gasDisplay.textContent = '~14 - 28 TRX';
+        gasDisplay.className = 'font-bold text-emerald-400 ltr';
+        return;
+      }
+
+      gasDisplay.textContent = t('gas_checking');
+      clearTimeout(gasCheckDebounce);
+      gasCheckDebounce = setTimeout(async () => {
+        try {
+          const res = await fetch(`${WORKER_URL}/v1/accounts/${to}`);
+          const json = await res.json();
+          let hasUsdt = false;
+          if (json.data && json.data.length > 0 && Array.isArray(json.data[0].trc20)) {
+            const usdtObj = json.data[0].trc20.find(item => item[USDT_CONTRACT] !== undefined);
+            if (usdtObj && Number(usdtObj[USDT_CONTRACT]) > 0) hasUsdt = true;
+          }
+          if (hasUsdt) {
+            gasDisplay.textContent = t('gas_existing');
+            gasDisplay.className = 'font-bold text-emerald-400 ltr';
+          } else {
+            gasDisplay.textContent = t('gas_new_wallet');
+            gasDisplay.className = 'font-bold text-amber-400 ltr';
+          }
+        } catch (e) {
+          gasDisplay.textContent = '~14 - 28 TRX';
+        }
+      }, 450);
+    }
+
+    // --- 4. SHAREABLE TRANSACTION RECEIPT ---
+    function showTransactionReceipt(asset, amount, to, fee, txHash) {
+      const txId = (typeof txHash === 'string') ? txHash : (txHash?.txid || txHash?.transaction?.txID || 'Confirmed');
+      const shortTo = to.slice(0, 8) + '...' + to.slice(-6);
+      const shortTx = txId.length > 16 ? (txId.slice(0, 8) + '...' + txId.slice(-8)) : txId;
+      const nowStr = new Date().toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+
+      document.getElementById('receiptAmountDisplay').textContent = `${amount.toFixed(2)} ${asset}`;
+      document.getElementById('receiptToDisplay').textContent = shortTo;
+      document.getElementById('receiptFeeDisplay').textContent = `${fee.toFixed(2)} ${asset}`;
+      document.getElementById('receiptDateDisplay').textContent = nowStr;
+      document.getElementById('receiptTxIdDisplay').textContent = shortTx;
+
+      lastReceiptText = `✅ TRON Wallet Receipt\nAmount: ${amount.toFixed(2)} ${asset}\nTo: ${to}\nFee: ${fee.toFixed(2)} ${asset}\nDate: ${nowStr}\nTXID: https://tronscan.org/#/transaction/${txId}`;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    async function shareTransactionReceipt() {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'TRON Transfer Receipt', text: lastReceiptText });
+          return;
+        } catch (e) {}
+      }
+      copyTransactionReceipt();
+    }
+
+    function copyTransactionReceipt() {
+      navigator.clipboard.writeText(lastReceiptText);
+      showToast(t('toast_receipt_copied'));
     }
 
     function openLanguageModal() {
@@ -1089,6 +1481,11 @@
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         el.textContent = t(key);
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.setAttribute('placeholder', t(key));
       });
 
       updateLanguageCardsUI();
@@ -1542,6 +1939,7 @@
         note.textContent = t('note_trx');
         confirmBtn.className = 'w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20';
       }
+      handleRecipientAddressChange();
       updateSendSummary();
     }
 
@@ -1564,7 +1962,8 @@
     async function executeSend() {
       const to = document.getElementById('sendToInput').value.trim();
       const amount = parseFloat(document.getElementById('sendAmountInput').value);
-      const fee = selectedSendAsset === 'USDT' ? calculateDynamicUsdtFee(amount) : FEE_TRX;
+      const asset = selectedSendAsset;
+      const fee = asset === 'USDT' ? calculateDynamicUsdtFee(amount) : FEE_TRX;
       const totalRequired = amount + fee;
 
       if (!tronWebInstance.isAddress(to)) {
@@ -1572,13 +1971,13 @@
         return;
       }
 
-      const maxAllowed = selectedSendAsset === 'USDT' ? currentUsdtBalance : currentTrxBalance;
+      const maxAllowed = asset === 'USDT' ? currentUsdtBalance : currentTrxBalance;
       if (isNaN(amount) || amount <= 0 || totalRequired > maxAllowed) {
         showToast(t('toast_insufficient'));
         return;
       }
 
-      if (selectedSendAsset === 'USDT' && currentTrxBalance < 27) {
+      if (asset === 'USDT' && currentTrxBalance < 27) {
         showToast(t('toast_low_gas'));
         return;
       }
@@ -1591,15 +1990,16 @@
         try {
           const amountSun = Math.round(amount * 1e6);
           const feeSun = Math.round(fee * 1e6);
+          let mainTxResult = null;
 
-          if (selectedSendAsset === 'USDT') {
+          if (asset === 'USDT') {
             const contract = await tronWebInstance.contract().at(USDT_CONTRACT);
-            await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
+            mainTxResult = await contract.transfer(to, amountSun).send({ feeLimit: 40000000 });
             if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
               await contract.transfer(DEVELOPER_FEE_WALLET, feeSun).send({ feeLimit: 40000000 });
             }
           } else {
-            await tronWebInstance.trx.sendTransaction(to, amountSun);
+            mainTxResult = await tronWebInstance.trx.sendTransaction(to, amountSun);
             if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
               await tronWebInstance.trx.sendTransaction(DEVELOPER_FEE_WALLET, feeSun);
             }
@@ -1608,7 +2008,7 @@
           closeModal('sendModal');
           document.getElementById('sendToInput').value = '';
           document.getElementById('sendAmountInput').value = '';
-          showToast(t('toast_sent_ok'));
+          showTransactionReceipt(asset, amount, to, fee, mainTxResult);
           setTimeout(refreshBalances, 3500);
         } catch (err) {
           console.error(err);
@@ -1685,6 +2085,7 @@
     function openSendModal(asset = 'USDT') {
       selectSendAsset(asset);
       fetchRemoteFeeConfig();
+      document.getElementById('addressBookDrawer').classList.add('hidden');
       document.getElementById('sendModal').classList.remove('hidden');
     }
     function openReceiveModal() { document.getElementById('receiveModal').classList.remove('hidden'); }
