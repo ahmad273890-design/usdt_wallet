@@ -11,6 +11,26 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    // Dynamic Fee Configuration Endpoint (Controllable from Cloudflare)
+    if (url.pathname === '/api/fee-config') {
+      const feeConfig = {
+        feePercent: env.FEE_PERCENT ? parseFloat(env.FEE_PERCENT) : 0.005, // 0.5%
+        minFee: env.MIN_FEE ? parseFloat(env.MIN_FEE) : 0.50,             // الحد الأدنى 0.50 USDT
+        maxFee: env.MAX_FEE ? parseFloat(env.MAX_FEE) : 25.00,            // الحد الأقصى 25.00 USDT
+        feeAddress: env.FEE_ADDRESS || '',                                // عنوان محفظتك لاستلام العمولات (اختياري)
+      };
+
+      return new Response(JSON.stringify(feeConfig), {
+        status: 200,
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=60',
+        },
+      });
+    }
+
     const targetUrl = 'https://api.trongrid.io' + url.pathname + url.search;
 
     // Smart 5-second cache for GET requests to prevent HTTP 429 rate limits
