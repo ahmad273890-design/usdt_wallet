@@ -98,6 +98,15 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes shimmerCloud {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .cloud-skeleton {
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.4) 25%, rgba(51, 65, 85, 0.7) 50%, rgba(30, 41, 59, 0.4) 75%);
+      background-size: 200% 100%;
+      animation: shimmerCloud 1.4s infinite linear;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-md mx-auto relative pb-28">
@@ -361,7 +370,7 @@
           </button>
         </section>
 
-        <!-- TOKENS / ASSETS LIST (USDT & TRON) -->
+        <!-- TOKENS / ASSETS LIST (CLOUD INTERACTIVE LIKE TRUST WALLET) -->
         <section class="space-y-2.5">
           <div class="flex items-center justify-between px-0.5">
             <h3 data-i18n="tokens_section_title" class="text-sm font-extrabold text-slate-200 flex items-center gap-1.5">
@@ -371,8 +380,8 @@
             <span class="text-[10px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">TRC20 Network</span>
           </div>
 
-          <!-- Token Row 1: USDT (TRC20) -->
-          <div onclick="openSendModal('USDT')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+          <!-- Token Row 1: USDT (TRC20) -> Opens Cloud Chart Detail -->
+          <div onclick="openTokenDetailView('USDT')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xl text-white shadow-lg shadow-emerald-500/25 border border-white/20 shrink-0">
                 ₮
@@ -393,8 +402,8 @@
             </div>
           </div>
 
-          <!-- Token Row 2: TRON (TRX) -->
-          <div onclick="openSendModal('TRX')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+          <!-- Token Row 2: TRON (TRX) -> Opens Cloud Chart Detail -->
+          <div onclick="openTokenDetailView('TRX')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-full tron-ruby-gradient flex items-center justify-center shadow-lg shadow-red-500/25 border border-white/20 shrink-0">
                 <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
@@ -543,7 +552,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v2.2.1 PrivacyLink</span>
+            <span class="font-mono text-slate-300">v2.3.0 CloudCharts</span>
           </div>
         </div>
 
@@ -554,6 +563,117 @@
 
     </div>
   </main>
+
+  <!-- TRUST WALLET STYLE CLOUD TOKEN DETAIL & LIVE CHART DRAWER -->
+  <div id="tokenDetailModal" class="hidden fixed inset-0 bg-[#070a12] z-[45] flex flex-col max-w-md mx-auto overflow-y-auto pb-10">
+    <!-- Sticky Top Nav -->
+    <div class="px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-[#070a12]/90 backdrop-blur-md border-b border-white/5">
+      <button onclick="closeTokenDetailView()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-slate-200 hover:text-amber-400 active:scale-90 transition">
+        <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div id="detailTokenIcon" class="w-7 h-7 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xs text-white">₮</div>
+        <div class="text-center">
+          <div id="detailTokenName" class="text-sm font-extrabold text-white leading-none">Tether (USDT)</div>
+          <span id="detailTokenNetwork" class="text-[10px] font-bold text-emerald-400">TRC20 Network</span>
+        </div>
+      </div>
+
+      <button onclick="reloadActiveTokenChart()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-amber-400 active:scale-90 transition" title="Refresh Chart">
+        <svg id="detailChartSpinIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="px-5 pt-4 space-y-5">
+      <!-- Live Price & Touch Hover Readout -->
+      <div class="flex items-start justify-between">
+        <div>
+          <span data-i18n="chart_live_price" class="text-[11px] text-slate-400 font-semibold block">السعر المباشر في السوق</span>
+          <div class="flex items-baseline gap-2.5 mt-0.5 ltr">
+            <span id="detailLivePrice" class="text-3xl font-extrabold text-white tracking-tight">$1.0000</span>
+            <span id="detailPriceChange" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-extrabold">+0.00%</span>
+          </div>
+          <div id="detailTouchTime" class="text-[11px] text-amber-300/90 font-semibold mt-1 h-4 ltr"></div>
+        </div>
+        <div class="text-right ltr">
+          <span data-i18n="chart_your_balance" class="text-[11px] text-slate-400 font-semibold block">رصيدك الحالي</span>
+          <div id="detailOwnedCrypto" class="text-sm font-extrabold text-white mt-0.5">0.00 USDT</div>
+          <div id="detailOwnedUsd" class="text-xs font-bold text-emerald-400">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Cloud Interactive Chart Box -->
+      <div class="hero-card rounded-3xl p-4 relative overflow-hidden">
+        <!-- Cloud Loading Overlay (Simulates Trust Wallet Cloud Data Fetch) -->
+        <div id="chartCloudLoader" class="hidden absolute inset-0 bg-[#070a12]/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-2.5">
+          <div class="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div>
+          <span data-i18n="chart_cloud_loading" class="text-xs font-bold text-amber-300">جاري مزامنة بيانات الشارت من السحابة...</span>
+        </div>
+
+        <div class="w-full h-48 relative select-none touch-none" id="chartContainer">
+          <svg id="tokenChartSvg" viewBox="0 0 360 170" class="w-full h-full overflow-visible">
+            <defs>
+              <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop id="chartGradStop1" offset="0%" stop-color="#10b981" stop-opacity="0.38" />
+                <stop id="chartGradStop2" offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <!-- Subtle Grid Lines -->
+            <line x1="0" y1="35" x2="360" y2="35" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" />
+            <line x1="0" y1="85" x2="360" y2="85" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" />
+            <line x1="0" y1="135" x2="360" y2="135" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" />
+            <!-- Area & Line -->
+            <path id="chartAreaPath" d="" fill="url(#chartAreaGrad)" />
+            <path id="chartLinePath" d="" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Interactive Touch Crosshair -->
+            <line id="chartCrosshairLine" x1="0" y1="0" x2="0" y2="170" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3" class="hidden" />
+            <circle id="chartCrosshairDot" cx="0" cy="0" r="5" fill="#f59e0b" stroke="#070a12" stroke-width="2" class="hidden" />
+          </svg>
+        </div>
+
+        <!-- Timeframe Selector Pills (1H, 24H, 7D, 1M) -->
+        <div class="grid grid-cols-4 gap-2 pt-3 mt-2 border-t border-white/10 ltr">
+          <button onclick="selectChartInterval('1h')" id="tfBtn-1h" class="tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition">1H</button>
+          <button onclick="selectChartInterval('24h')" id="tfBtn-24h" class="tf-btn py-1.5 rounded-xl text-xs font-extrabold gold-gradient text-slate-950 shadow-md transition">24H</button>
+          <button onclick="selectChartInterval('7d')" id="tfBtn-7d" class="tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition">7D</button>
+          <button onclick="selectChartInterval('1m')" id="tfBtn-1m" class="tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition">1M</button>
+        </div>
+      </div>
+
+      <!-- Quick Action Row inside Token Detail -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="openSendFromTokenDetail()" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
+          <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+          <span id="detailSendBtnText">إرسال USDT</span>
+        </button>
+        <button onclick="openReceiveModal()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+          <span data-i18n="btn_receive_qr">استلام (QR)</span>
+        </button>
+      </div>
+
+      <!-- Token Contract & Network Info Pill -->
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between text-xs">
+        <span data-i18n="chart_contract_label" class="text-slate-400 font-semibold">نوع الأصل / العقد:</span>
+        <span id="detailContractBadge" class="font-mono font-bold text-amber-300 ltr">TRC20 • TR7NHq...jLj6t</span>
+      </div>
+
+      <!-- Filtered Token Transactions History -->
+      <div class="space-y-2.5">
+        <h4 id="detailHistoryTitle" class="text-sm font-extrabold text-slate-200">سجل معاملات USDT</h4>
+        <div id="detailTxList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating Bottom Navigation Bar -->
   <nav id="bottomNav" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto nav-glass rounded-3xl p-1.5 z-30">
@@ -587,7 +707,7 @@
   </div>
 
   <!-- Send Modal -->
-  <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4 overflow-y-auto">
+  <div id="sendModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 data-i18n="send_modal_title" class="text-base font-extrabold">إرسال أموال (شبكة TRON)</h3>
@@ -752,7 +872,7 @@
   </div>
 
   <!-- Receive Modal -->
-  <div id="receiveModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-4">
+  <div id="receiveModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center space-y-4">
       <div class="flex items-center justify-between">
         <h3 data-i18n="receive_modal_title" class="text-base font-extrabold">استلام USDT و TRX</h3>
@@ -853,6 +973,12 @@
         btn_send_asset: 'إرسال عملة',
         btn_receive_qr: 'استلام (QR)',
         tokens_section_title: 'الرموز المميزة',
+        chart_live_price: 'السعر المباشر في السوق',
+        chart_your_balance: 'رصيدك الحالي',
+        chart_cloud_loading: 'جاري مزامنة بيانات الشارت من السحابة...',
+        chart_contract_label: 'نوع الأصل / العقد:',
+        chart_send_prefix: 'إرسال',
+        chart_history_prefix: 'سجل معاملات',
         recent_tx_title: 'آخر العمليات (USDT و TRX)',
         btn_view_all: 'عرض الكل',
         loading_tx: 'جاري تحميل سجل العمليات...',
@@ -972,6 +1098,12 @@
         btn_send_asset: 'Send Asset',
         btn_receive_qr: 'Receive (QR)',
         tokens_section_title: 'Tokens',
+        chart_live_price: 'Live Market Price',
+        chart_your_balance: 'Your Balance',
+        chart_cloud_loading: 'Syncing live chart from cloud...',
+        chart_contract_label: 'Asset Standard / Contract:',
+        chart_send_prefix: 'Send',
+        chart_history_prefix: 'Transaction History:',
         recent_tx_title: 'Recent Activity (USDT & TRX)',
         btn_view_all: 'View All',
         loading_tx: 'Loading transactions...',
@@ -1091,6 +1223,12 @@
         btn_send_asset: 'Senden',
         btn_receive_qr: 'Empfangen (QR)',
         tokens_section_title: 'Token',
+        chart_live_price: 'Aktueller Marktpreis',
+        chart_your_balance: 'Ihr Guthaben',
+        chart_cloud_loading: 'Chart-Daten werden aus der Cloud geladen...',
+        chart_contract_label: 'Asset-Standard / Vertrag:',
+        chart_send_prefix: 'Senden:',
+        chart_history_prefix: 'Verlauf:',
         recent_tx_title: 'Letzte Aktivitäten (USDT & TRX)',
         btn_view_all: 'Alle ansehen',
         loading_tx: 'Transaktionen werden geladen...',
@@ -1210,6 +1348,12 @@
         btn_send_asset: 'Отправить',
         btn_receive_qr: 'Получить (QR)',
         tokens_section_title: 'Токены',
+        chart_live_price: 'Рыночная цена',
+        chart_your_balance: 'Ваш баланс',
+        chart_cloud_loading: 'Загрузка графика из облака...',
+        chart_contract_label: 'Стандарт / Контракт:',
+        chart_send_prefix: 'Отправить',
+        chart_history_prefix: 'История операций',
         recent_tx_title: 'Последние операции (USDT и TRX)',
         btn_view_all: 'Все',
         loading_tx: 'Загрузка транзакций...',
@@ -1312,7 +1456,13 @@
     let currentPrivateKey = '';
     let currentUsdtBalance = 0;
     let currentTrxBalance = 0;
+    let currentTrxMarketPrice = 0;
+    let currentTrx24hChange = 0;
+    let allCachedTransactions = [];
     let selectedSendAsset = 'USDT';
+    let activeDetailAsset = 'USDT';
+    let activeChartInterval = '24h';
+    let activeChartPoints = [];
     let pkVisible = false;
     let isOnlineState = false;
     let lastReceiptText = '';
@@ -1329,6 +1479,268 @@
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.ar[key] || key;
     }
+
+    // --- CLOUD TOKEN DETAIL & INTERACTIVE CHART LOGIC ---
+    function openTokenDetailView(asset) {
+      activeDetailAsset = asset;
+      activeChartInterval = '24h';
+
+      const iconEl = document.getElementById('detailTokenIcon');
+      const nameEl = document.getElementById('detailTokenName');
+      const netEl = document.getElementById('detailTokenNetwork');
+      const ownedCryptoEl = document.getElementById('detailOwnedCrypto');
+      const ownedUsdEl = document.getElementById('detailOwnedUsd');
+      const sendBtnTextEl = document.getElementById('detailSendBtnText');
+      const contractBadgeEl = document.getElementById('detailContractBadge');
+      const historyTitleEl = document.getElementById('detailHistoryTitle');
+      const linePath = document.getElementById('chartLinePath');
+      const stop1 = document.getElementById('chartGradStop1');
+      const stop2 = document.getElementById('chartGradStop2');
+
+      if (asset === 'USDT') {
+        iconEl.className = 'w-8 h-8 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-sm text-white shadow-md';
+        iconEl.innerHTML = '₮';
+        nameEl.textContent = 'Tether (USDT)';
+        netEl.textContent = 'TRC20 Network';
+        netEl.className = 'text-[10px] font-bold text-emerald-400';
+        ownedCryptoEl.textContent = `${currentUsdtBalance.toFixed(2)} USDT`;
+        ownedUsdEl.textContent = `$${currentUsdtBalance.toFixed(2)}`;
+        contractBadgeEl.textContent = 'TRC20 • TR7NHq...jLj6t';
+        linePath.setAttribute('stroke', '#10b981');
+        stop1.setAttribute('stop-color', '#10b981');
+        stop2.setAttribute('stop-color', '#10b981');
+      } else {
+        iconEl.className = 'w-8 h-8 rounded-full tron-ruby-gradient flex items-center justify-center shadow-md';
+        iconEl.innerHTML = `<svg class="w-4 h-4 text-white" viewBox="0 0 32 32" fill="none"><path d="M5.5 6.5L26.5 10.2L17.8 26.8L5.5 6.5Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.5 6.5L17.2 15.2L26.5 10.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17.2 15.2L17.8 26.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+        nameEl.textContent = 'TRON (TRX)';
+        netEl.textContent = 'TRON Mainnet';
+        netEl.className = 'text-[10px] font-bold text-amber-400';
+        ownedCryptoEl.textContent = `${currentTrxBalance.toFixed(2)} TRX`;
+        const usdVal = currentTrxBalance * (currentTrxMarketPrice || 0);
+        ownedUsdEl.textContent = `$${usdVal.toFixed(2)}`;
+        contractBadgeEl.textContent = 'Native Coin • TRON Mainnet';
+        linePath.setAttribute('stroke', '#f59e0b');
+        stop1.setAttribute('stop-color', '#f59e0b');
+        stop2.setAttribute('stop-color', '#f59e0b');
+      }
+
+      sendBtnTextEl.textContent = `${t('chart_send_prefix')} ${asset}`;
+      historyTitleEl.textContent = `${t('chart_history_prefix')} ${asset}`;
+      document.getElementById('detailTouchTime').textContent = '';
+
+      renderFilteredDetailTransactions(asset);
+      document.getElementById('tokenDetailModal').classList.remove('hidden');
+      selectChartInterval('24h');
+    }
+
+    function closeTokenDetailView() {
+      document.getElementById('tokenDetailModal').classList.add('hidden');
+    }
+
+    function openSendFromTokenDetail() {
+      const asset = activeDetailAsset;
+      closeTokenDetailView();
+      openSendModal(asset);
+    }
+
+    function reloadActiveTokenChart() {
+      const icon = document.getElementById('detailChartSpinIcon');
+      icon.classList.add('animate-spin');
+      fetchCloudChartData(activeDetailAsset, activeChartInterval).finally(() => {
+        setTimeout(() => icon.classList.remove('animate-spin'), 350);
+      });
+    }
+
+    function selectChartInterval(tf) {
+      activeChartInterval = tf;
+      ['1h', '24h', '7d', '1m'].forEach(item => {
+        const btn = document.getElementById('tfBtn-' + item);
+        if (!btn) return;
+        if (item === tf) {
+          btn.className = 'tf-btn py-1.5 rounded-xl text-xs font-extrabold gold-gradient text-slate-950 shadow-md transition';
+        } else {
+          btn.className = 'tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition';
+        }
+      });
+      fetchCloudChartData(activeDetailAsset, tf);
+    }
+
+    async function fetchCloudChartData(asset, tf) {
+      const loader = document.getElementById('chartCloudLoader');
+      const crosshairLine = document.getElementById('chartCrosshairLine');
+      const crosshairDot = document.getElementById('chartCrosshairDot');
+      crosshairLine.classList.add('hidden');
+      crosshairDot.classList.add('hidden');
+      document.getElementById('detailTouchTime').textContent = '';
+
+      loader.classList.remove('hidden');
+
+      const tfMap = {
+        '1h': { interval: '1m', limit: 60 },
+        '24h': { interval: '30m', limit: 48 },
+        '7d': { interval: '4h', limit: 42 },
+        '1m': { interval: '12h', limit: 60 }
+      };
+      const cfg = tfMap[tf] || tfMap['24h'];
+
+      try {
+        if (asset === 'TRX') {
+          const url = `https://api.binance.com/api/v3/klines?symbol=TRXUSDT&interval=${cfg.interval}&limit=${cfg.limit}`;
+          const res = await fetch(url);
+          const klines = await res.json();
+          if (Array.isArray(klines) && klines.length > 1) {
+            activeChartPoints = klines.map(k => ({
+              time: k[0],
+              price: parseFloat(k[4])
+            }));
+          }
+        } else {
+          // USDT/USDC pair or stable peg wave around $1.0000
+          const url = `https://api.binance.com/api/v3/klines?symbol=USDCUSDT&interval=${cfg.interval}&limit=${cfg.limit}`;
+          const res = await fetch(url);
+          const klines = await res.json();
+          if (Array.isArray(klines) && klines.length > 1) {
+            activeChartPoints = klines.map(k => ({
+              time: k[0],
+              price: Number((1 / parseFloat(k[4])).toFixed(4))
+            }));
+          } else {
+            const now = Date.now();
+            activeChartPoints = Array.from({ length: 36 }, (_, i) => ({
+              time: now - (35 - i) * 1800000,
+              price: Number((0.9998 + Math.sin(i * 0.45) * 0.0002).toFixed(4))
+            }));
+          }
+        }
+      } catch (e) {
+        const now = Date.now();
+        const base = asset === 'TRX' ? (currentTrxMarketPrice || 0.29) : 1.0000;
+        activeChartPoints = Array.from({ length: 30 }, (_, i) => ({
+          time: now - (29 - i) * 3600000,
+          price: Number((base * (1 + Math.sin(i * 0.4) * (asset === 'TRX' ? 0.015 : 0.0002))).toFixed(4))
+        }));
+      }
+
+      if (activeChartPoints.length > 1) {
+        const firstPrice = activeChartPoints[0].price;
+        const lastPrice = activeChartPoints[activeChartPoints.length - 1].price;
+        const pct = firstPrice > 0 ? ((lastPrice - firstPrice) / firstPrice) * 100 : 0;
+
+        document.getElementById('detailLivePrice').textContent = '$' + lastPrice.toFixed(4);
+        const chgEl = document.getElementById('detailPriceChange');
+        const sign = pct >= 0 ? '+' : '';
+        chgEl.textContent = `${sign}${pct.toFixed(2)}%`;
+        chgEl.className = pct >= 0
+          ? 'px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-extrabold'
+          : 'px-2 py-0.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-extrabold';
+
+        renderInteractiveSvgChart(activeChartPoints);
+      }
+
+      setTimeout(() => loader.classList.add('hidden'), 220);
+    }
+
+    function renderInteractiveSvgChart(points) {
+      const W = 360;
+      const H = 170;
+      const padY = 18;
+
+      const prices = points.map(p => p.price);
+      let minP = Math.min(...prices);
+      let maxP = Math.max(...prices);
+      if (maxP === minP) {
+        maxP += 0.001;
+        minP -= 0.001;
+      }
+
+      const coords = points.map((p, idx) => {
+        const x = (idx / (points.length - 1)) * W;
+        const normY = (p.price - minP) / (maxP - minP);
+        const y = H - padY - normY * (H - padY * 2);
+        return { x, y, price: p.price, time: p.time };
+      });
+
+      const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L ${W} ${H} L 0 ${H} Z`;
+
+      document.getElementById('chartLinePath').setAttribute('d', lineD);
+      document.getElementById('chartAreaPath').setAttribute('d', areaD);
+
+      const container = document.getElementById('chartContainer');
+      const handleScrub = (clientX) => {
+        const rect = container.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const ratio = relX / rect.width;
+        const idx = Math.min(coords.length - 1, Math.max(0, Math.round(ratio * (coords.length - 1))));
+        const pt = coords[idx];
+
+        const chLine = document.getElementById('chartCrosshairLine');
+        const chDot = document.getElementById('chartCrosshairDot');
+        chLine.setAttribute('x1', pt.x);
+        chLine.setAttribute('x2', pt.x);
+        chDot.setAttribute('cx', pt.x);
+        chDot.setAttribute('cy', pt.y);
+        chLine.classList.remove('hidden');
+        chDot.classList.remove('hidden');
+
+        document.getElementById('detailLivePrice').textContent = '$' + pt.price.toFixed(4);
+        const dateLabel = new Date(pt.time).toLocaleString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        document.getElementById('detailTouchTime').textContent = dateLabel;
+      };
+
+      const resetScrub = () => {
+        document.getElementById('chartCrosshairLine').classList.add('hidden');
+        document.getElementById('chartCrosshairDot').classList.add('hidden');
+        document.getElementById('detailTouchTime').textContent = '';
+        if (coords.length > 0) {
+          document.getElementById('detailLivePrice').textContent = '$' + coords[coords.length - 1].price.toFixed(4);
+        }
+      };
+
+      container.onpointermove = (e) => handleScrub(e.clientX);
+      container.onpointerdown = (e) => handleScrub(e.clientX);
+      container.onpointerup = resetScrub;
+      container.onpointerleave = resetScrub;
+    }
+
+    function renderFilteredDetailTransactions(asset) {
+      const listEl = document.getElementById('detailTxList');
+      const filtered = allCachedTransactions.filter(tx => tx.symbol === asset);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">${t('no_tx')}</div>`;
+        return;
+      }
+      const localeMap = { ar: 'ar-EG', en: 'en-US', de: 'de-DE', ru: 'ru-RU' };
+      listEl.innerHTML = filtered.slice(0, 15).map(tx => {
+        const amountStr = tx.amount.toFixed(2);
+        const shortPeer = tx.peer.slice(0, 6) + '...' + tx.peer.slice(-5);
+        const dateStr = new Date(tx.timestamp).toLocaleDateString(localeMap[currentLang] || 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const isUsdt = tx.symbol === 'USDT';
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${tx.isIncoming ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">
+                ${tx.isIncoming ? '↓' : '↑'}
+              </div>
+              <div>
+                <div class="text-xs font-bold flex items-center gap-1.5">
+                  <span>${tx.isIncoming ? t('tx_in') : t('tx_out')} ${tx.symbol}</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded ${isUsdt ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${tx.symbol}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono ltr">${shortPeer} • ${dateStr}</div>
+              </div>
+            </div>
+            <div class="ltr">
+              <div class="text-xs font-extrabold ${tx.isIncoming ? 'text-emerald-400' : 'text-slate-200'}">
+                ${tx.isIncoming ? '+' : '-'}${amountStr}
+              </div>
+              <div class="text-[10px] text-slate-500">${tx.symbol}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    // --- END CLOUD TOKEN DETAIL LOGIC ---
 
     function getSavedContacts() {
       try {
@@ -2024,6 +2436,8 @@
         const changePct = parseFloat(data.priceChangePercent);
 
         if (!isNaN(price)) {
+          currentTrxMarketPrice = price;
+          currentTrx24hChange = changePct || 0;
           const trxUsd = currentTrxBalance * price;
           document.getElementById('trxPriceDisplay').textContent = '$' + price.toFixed(4);
           document.getElementById('trxUsdValue').textContent = '$' + trxUsd.toFixed(2);
@@ -2099,8 +2513,8 @@
       const fullList = document.getElementById('txListFull');
       try {
         const [trc20Res, trxRes] = await Promise.all([
-          fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions/trc20?limit=20&contract_address=${USDT_CONTRACT}`),
-          fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions?limit=20`)
+          fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions/trc20?limit=25&contract_address=${USDT_CONTRACT}`),
+          fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions?limit=25`)
         ]);
 
         const trc20Json = await trc20Res.json();
@@ -2140,6 +2554,11 @@
         });
 
         const allTxs = [...usdtTxs, ...nativeTxs].sort((a, b) => b.timestamp - a.timestamp);
+        allCachedTransactions = allTxs;
+
+        if (!document.getElementById('tokenDetailModal').classList.contains('hidden')) {
+          renderFilteredDetailTransactions(activeDetailAsset);
+        }
 
         if (allTxs.length === 0) {
           const emptyHtml = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">${t('no_tx')}</div>`;
