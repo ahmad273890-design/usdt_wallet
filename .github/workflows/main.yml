@@ -35,6 +35,7 @@ jobs:
           npm install
           npx cap add android || true
           npx cap sync android
+          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
 
       - name: Generate Release Keystore
         run: |
