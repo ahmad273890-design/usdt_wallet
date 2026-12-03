@@ -1,4 +1,4 @@
-name: Build Signed Google Play AAB
+name: Build Signed Google Play AAB & Test APK
 
 on:
   push:
@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp privacy.html www/privacy.html || true
 
       - name: Install Dependencies & Add Android Platform
         run: |
@@ -47,7 +48,7 @@ jobs:
             -keypass TronWallet2026! \
             -dname "CN=TRON Wallet, OU=Mobile, O=AlRadwan, L=Idlib, S=Syria, C=SY"
 
-      - name: Configure Signing & Build Signed AAB
+      - name: Configure Signing & Build Signed AAB & APK
         run: |
           cat << 'EOF' >> android/app/build.gradle
 
@@ -69,7 +70,7 @@ jobs:
               }
           }
           EOF
-          cd android && ./gradlew bundleRelease
+          cd android && ./gradlew bundleRelease assembleRelease
 
       - name: Upload Signed AAB & Keystore Backup
         uses: actions/upload-artifact@v4
@@ -78,3 +79,9 @@ jobs:
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/release-key.jks
+
+      - name: Upload Test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRON-Wallet-Test-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
