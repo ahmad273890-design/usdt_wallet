@@ -36,6 +36,35 @@ jobs:
           npx cap add android || true
           npx cap sync android
           sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
+          cat << 'EOF' > "$MAIN_ACT"
+          package com.alradwan.tronwallet;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onBackPressed() {
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      this.bridge.getWebView().evaluateJavascript(
+                          "(function(){ return (typeof window.onAndroidHardwareBack === 'function') ? window.onAndroidHardwareBack() : false; })()",
+                          value -> {
+                              if (!"true".equals(value)) {
+                                  super.onBackPressed();
+                              }
+                          }
+                      );
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          }
+          EOF
+          PKG=$(grep -o 'namespace "[^"]*"' android/app/build.gradle | cut -d'"' -f2)
+          if [ -n "$PKG" ]; then
+            sed -i "s/package com.alradwan.tronwallet;/package $PKG;/" "$MAIN_ACT"
+          fi
 
       - name: Generate Release Keystore
         run: |
