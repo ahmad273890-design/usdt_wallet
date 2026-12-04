@@ -628,7 +628,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v3.0.1 ProSuite</span>
+            <span class="font-mono text-slate-300">v3.0.2 ProSuite</span>
           </div>
         </div>
 
@@ -930,6 +930,7 @@
     let qrScanTimer = null;
     let gasCheckDebounce = null;
     let autoLockTimer = null;
+    let activeMainTab = 'wallet';
 
     let pinMode = 'unlock';
     let pinBuffer = '';
@@ -1763,6 +1764,7 @@
     }
 
     function switchTab(tabName) {
+      activeMainTab = tabName;
       ['wallet', 'activity', 'settings'].forEach(tName => {
         document.getElementById('tab-' + tName).classList.add('hidden');
         const btn = document.getElementById('nav-' + tName);
@@ -2064,89 +2066,37 @@
     function openReceiveModal() { document.getElementById('receiveModal').classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    window.addEventListener('DOMContentLoaded', loadApp);
-
-    // --- SINGLE-TAP SMART BACK BUTTON (MODALS + TABS) ---
-    const OVERLAY_MODAL_IDS = [
-      'qrScannerModal',
-      'receiptModal',
-      'sendModal',
-      'receiveModal',
-      'swapModal',
-      'multiWalletModal',
-      'languageModal',
-      'tokenDetailModal'
-    ];
-    let activeMainTab = 'wallet';
-
-    function pushNavState(stateObj) {
-      history.pushState(stateObj, '');
-    }
-
-    function hideModalSilently(id) {
-      if (id === 'qrScannerModal') {
-        if (qrScanTimer) { clearInterval(qrScanTimer); qrScanTimer = null; }
-        if (qrStream) { qrStream.getTracks().forEach(tr => tr.stop()); qrStream = null; }
-      }
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
-    const _origOpenLanguageModal = openLanguageModal;
-    openLanguageModal = function() { _origOpenLanguageModal(); pushNavState({ modal: 'languageModal' }); };
-
-    const _origOpenMultiWalletModal = openMultiWalletModal;
-    openMultiWalletModal = function() { _origOpenMultiWalletModal(); pushNavState({ modal: 'multiWalletModal' }); };
-
-    const _origOpenSwapModal = openSwapModal;
-    openSwapModal = function() { _origOpenSwapModal(); pushNavState({ modal: 'swapModal' }); };
-
-    const _origOpenSendModal = openSendModal;
-    openSendModal = function(asset) { _origOpenSendModal(asset); pushNavState({ modal: 'sendModal' }); };
-
-    const _origOpenReceiveModal = openReceiveModal;
-    openReceiveModal = function() { _origOpenReceiveModal(); pushNavState({ modal: 'receiveModal' }); };
-
-    const _origOpenTokenDetailView = openTokenDetailView;
-    openTokenDetailView = function(asset) { _origOpenTokenDetailView(asset); pushNavState({ modal: 'tokenDetailModal' }); };
-
-    const _origOpenQrScannerModal = openQrScannerModal;
-    openQrScannerModal = async function() { await _origOpenQrScannerModal(); pushNavState({ modal: 'qrScannerModal' }); };
-
-    const _origShowTransactionReceipt = showTransactionReceipt;
-    showTransactionReceipt = function(a, b, c, d, e) { _origShowTransactionReceipt(a, b, c, d, e); pushNavState({ modal: 'receiptModal' }); };
-
-    const _origSwitchTab = switchTab;
-    switchTab = function(tabName, fromBack = false) {
-      _origSwitchTab(tabName);
-      if (!fromBack && tabName !== 'wallet' && activeMainTab === 'wallet') {
-        pushNavState({ tab: tabName });
-      }
-      activeMainTab = tabName;
-    };
-
-    closeModal = function(id) {
-      hideModalSilently(id);
-      if (history.state && history.state.modal === id) {
-        history.back();
-      }
-    };
-    closeLanguageModal = function() { closeModal('languageModal'); };
-    closeTokenDetailView = function() { closeModal('tokenDetailModal'); };
-    closeQrScannerModal = function() { closeModal('qrScannerModal'); };
-
-    window.addEventListener('popstate', () => {
-      for (const id of OVERLAY_MODAL_IDS) {
+    // --- NATIVE ANDROID ONBACKPRESSEDDISPATCHER HANDLER ---
+    window.onAndroidHardwareBack = function() {
+      const modals = [
+        'qrScannerModal',
+        'receiptModal',
+        'sendModal',
+        'receiveModal',
+        'swapModal',
+        'multiWalletModal',
+        'languageModal',
+        'tokenDetailModal'
+      ];
+      for (const id of modals) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) {
-          hideModalSilently(id);
-          return;
+          if (id === 'qrScannerModal' && typeof closeQrScannerModal === 'function') {
+            closeQrScannerModal();
+          } else {
+            el.classList.add('hidden');
+          }
+          return true;
         }
       }
-      if (activeMainTab !== 'wallet') {
-        switchTab('wallet', true);
+      if (typeof activeMainTab !== 'undefined' && activeMainTab !== 'wallet') {
+        switchTab('wallet');
+        return true;
       }
-    });
+      return false;
+    };
+
+    window.addEventListener('DOMContentLoaded', loadApp);
   </script>
 </body>
 </html>
