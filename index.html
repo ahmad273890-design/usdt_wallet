@@ -354,7 +354,6 @@
           <div class="flex items-center justify-between mb-1">
             <div class="flex items-center gap-2">
               <span data-i18n="total_usdt_label" class="text-xs text-slate-400 font-semibold">إجمالي رصيد USDT المتاح</span>
-              <!-- Privacy Mode Eye Toggle -->
               <button onclick="togglePrivacyMode()" id="privacyEyeBtn" class="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-amber-400 transition" title="Hide/Show Balances">
                 <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -629,7 +628,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v3.0.0 ProSuite</span>
+            <span class="font-mono text-slate-300">v3.0.1 ProSuite</span>
           </div>
         </div>
 
@@ -1012,7 +1011,6 @@
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || TRANSLATIONS.ar[key] || key;
     }
 
-    // --- AUTO-LOCK ON INACTIVITY (2 MINUTES) ---
     function resetAutoLockTimer() {
       clearTimeout(autoLockTimer);
       const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
@@ -1025,7 +1023,6 @@
     }
     ['click', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, resetAutoLockTimer, { passive: true }));
 
-    // --- PRIVACY MODE (HIDE/SHOW BALANCES) ---
     function togglePrivacyMode() {
       isPrivacyHidden = !isPrivacyHidden;
       localStorage.setItem(PRIVACY_MODE_KEY, isPrivacyHidden ? '1' : '0');
@@ -1061,7 +1058,6 @@
       }
     }
 
-    // --- BIP39 12-WORD SEED PHRASE & MULTI-WALLET ---
     function generateBip39TronAccount() {
       if (window.ethers && window.ethers.Wallet) {
         const w = ethers.Wallet.createRandom();
@@ -1094,7 +1090,6 @@
         walletsList = JSON.parse(localStorage.getItem(WALLETS_LIST_KEY) || '[]');
       } catch (e) { walletsList = []; }
 
-      // Migrate legacy single wallet if present
       const legacyPk = localStorage.getItem(STORAGE_KEY);
       if (walletsList.length === 0 && legacyPk && legacyPk.length === 64) {
         walletsList.push({ id: 'w_' + Date.now(), name: 'Main Wallet', privateKey: legacyPk, mnemonic: '' });
@@ -1194,7 +1189,6 @@
       showDashboard();
     }
 
-    // --- ENERGY & BANDWIDTH RESOURCES ---
     async function fetchAccountResources() {
       if (!currentAddress) return;
       try {
@@ -1224,7 +1218,6 @@
       } catch (e) {}
     }
 
-    // --- SUNSWAP V2 INSTANT SWAP ---
     function openSwapModal() {
       swapFromAsset = 'TRX';
       document.getElementById('swapAmountInput').value = '';
@@ -1317,7 +1310,6 @@
       else runSwap();
     }
 
-    // --- EXPORT CSV STATEMENT ---
     function exportTransactionsCSV() {
       if (!allCachedTransactions.length) return showToast(t('no_tx'));
       const headers = ['Date', 'Type', 'Asset', 'Amount', 'PeerAddress'];
@@ -1341,7 +1333,6 @@
       showToast(t('toast_csv_ok'));
     }
 
-    // --- FEE CONFIG ---
     async function fetchRemoteFeeConfig() {
       try {
         const res = await fetch(`${WORKER_URL}/api/fee-config`);
@@ -1360,7 +1351,6 @@
       return Number(Math.min(feeConfig.maxFee, Math.max(feeConfig.minFee, amount * feeConfig.feePercent)).toFixed(2));
     }
 
-    // --- CLOUD TOKEN DETAIL & CHART ---
     function openTokenDetailView(asset) {
       activeDetailAsset = asset;
       activeChartInterval = '24h';
@@ -1550,7 +1540,6 @@
       }).join('');
     }
 
-    // --- ADDRESS BOOK & QR SCANNER ---
     function getSavedContacts() { try { return JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]'); } catch (e) { return []; } }
     function renderAddressBook() {
       const listEl = document.getElementById('addressBookList');
@@ -1627,7 +1616,6 @@
       }, 450);
     }
 
-    // --- RECEIPT GENERATOR ---
     function showTransactionReceipt(asset, amount, to, fee, txHash) {
       const txId = (typeof txHash === 'string') ? txHash : (txHash?.txid || txHash?.transaction?.txID || 'Confirmed');
       const shortTo = to.slice(0, 8) + '...' + to.slice(-6);
@@ -1702,7 +1690,6 @@
     }
     function copyTransactionReceipt() { navigator.clipboard.writeText(lastReceiptText); showToast(t('toast_receipt_copied')); }
 
-    // --- LANGUAGE & UI ---
     function openLanguageModal() { updateLanguageCardsUI(); document.getElementById('languageModal').classList.remove('hidden'); }
     function closeLanguageModal() { document.getElementById('languageModal').classList.add('hidden'); }
     function selectLuxuryLanguage(lang) { changeLanguage(lang); updateLanguageCardsUI(); setTimeout(closeLanguageModal, 180); }
@@ -1732,7 +1719,6 @@
 
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('opacity-0'); setTimeout(() => el.classList.add('opacity-0'), 2800); }
 
-    // --- PIN LOCK ---
     function updatePinStatusUI() {
       const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
       const badge = document.getElementById('pinStatusBadge'), disableBtn = document.getElementById('disablePinBtn');
@@ -2079,6 +2065,88 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     window.addEventListener('DOMContentLoaded', loadApp);
+
+    // --- SINGLE-TAP SMART BACK BUTTON (MODALS + TABS) ---
+    const OVERLAY_MODAL_IDS = [
+      'qrScannerModal',
+      'receiptModal',
+      'sendModal',
+      'receiveModal',
+      'swapModal',
+      'multiWalletModal',
+      'languageModal',
+      'tokenDetailModal'
+    ];
+    let activeMainTab = 'wallet';
+
+    function pushNavState(stateObj) {
+      history.pushState(stateObj, '');
+    }
+
+    function hideModalSilently(id) {
+      if (id === 'qrScannerModal') {
+        if (qrScanTimer) { clearInterval(qrScanTimer); qrScanTimer = null; }
+        if (qrStream) { qrStream.getTracks().forEach(tr => tr.stop()); qrStream = null; }
+      }
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    const _origOpenLanguageModal = openLanguageModal;
+    openLanguageModal = function() { _origOpenLanguageModal(); pushNavState({ modal: 'languageModal' }); };
+
+    const _origOpenMultiWalletModal = openMultiWalletModal;
+    openMultiWalletModal = function() { _origOpenMultiWalletModal(); pushNavState({ modal: 'multiWalletModal' }); };
+
+    const _origOpenSwapModal = openSwapModal;
+    openSwapModal = function() { _origOpenSwapModal(); pushNavState({ modal: 'swapModal' }); };
+
+    const _origOpenSendModal = openSendModal;
+    openSendModal = function(asset) { _origOpenSendModal(asset); pushNavState({ modal: 'sendModal' }); };
+
+    const _origOpenReceiveModal = openReceiveModal;
+    openReceiveModal = function() { _origOpenReceiveModal(); pushNavState({ modal: 'receiveModal' }); };
+
+    const _origOpenTokenDetailView = openTokenDetailView;
+    openTokenDetailView = function(asset) { _origOpenTokenDetailView(asset); pushNavState({ modal: 'tokenDetailModal' }); };
+
+    const _origOpenQrScannerModal = openQrScannerModal;
+    openQrScannerModal = async function() { await _origOpenQrScannerModal(); pushNavState({ modal: 'qrScannerModal' }); };
+
+    const _origShowTransactionReceipt = showTransactionReceipt;
+    showTransactionReceipt = function(a, b, c, d, e) { _origShowTransactionReceipt(a, b, c, d, e); pushNavState({ modal: 'receiptModal' }); };
+
+    const _origSwitchTab = switchTab;
+    switchTab = function(tabName, fromBack = false) {
+      _origSwitchTab(tabName);
+      if (!fromBack && tabName !== 'wallet' && activeMainTab === 'wallet') {
+        pushNavState({ tab: tabName });
+      }
+      activeMainTab = tabName;
+    };
+
+    closeModal = function(id) {
+      hideModalSilently(id);
+      if (history.state && history.state.modal === id) {
+        history.back();
+      }
+    };
+    closeLanguageModal = function() { closeModal('languageModal'); };
+    closeTokenDetailView = function() { closeModal('tokenDetailModal'); };
+    closeQrScannerModal = function() { closeModal('qrScannerModal'); };
+
+    window.addEventListener('popstate', () => {
+      for (const id of OVERLAY_MODAL_IDS) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          hideModalSilently(id);
+          return;
+        }
+      }
+      if (activeMainTab !== 'wallet') {
+        switchTab('wallet', true);
+      }
+    });
   </script>
 </body>
 </html>
