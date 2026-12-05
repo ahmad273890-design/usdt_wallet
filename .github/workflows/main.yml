@@ -32,16 +32,33 @@ jobs:
 
       - name: Install Dependencies & Add Android Platform
         run: |
-          npm install
-          npm install @capacitor/local-notifications --no-save
+          npm install --legacy-peer-deps
+          CAP_VER=$(node -p "try{require('./package.json').dependencies?.['@capacitor/core']||''}catch{''}" | tr -cd '0-9.')
+          CAP_MAJOR=$(echo "$CAP_VER" | cut -d. -f1)
+          if [ -n "$CAP_MAJOR" ]; then
+            npm install "@capacitor/local-notifications@^${CAP_MAJOR}.0.0" --legacy-peer-deps --no-save || npm install @capacitor/local-notifications --legacy-peer-deps --no-save
+          else
+            npm install @capacitor/local-notifications --legacy-peer-deps --no-save
+          fi
           npx cap add android || true
           npx cap sync android
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <application/' "$MANIFEST"
-          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
-          PKG=$(grep -o 'namespace "[^"]*"' android/app/build.gradle | cut -d'"' -f2)
+          if [ -f "$MANIFEST" ]; then
+            if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <application/' "$MANIFEST"
+            fi
+            if ! grep -q "VIBRATE" "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.VIBRATE" \/>\n    <application/' "$MANIFEST"
+            fi
+            if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' "$MANIFEST"
+            fi
+          fi
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          PKG=$(grep -o 'namespace "[^"]*"' android/app/build.gradle | head -n 1 | cut -d'"' -f2)
           [ -z "$PKG" ] && PKG="com.alradwan.tronwallet"
-          cat << EOF > "$MAIN_ACT"
+          if [ -n "$MAIN_ACT" ]; then
+            cat << EOF > "$MAIN_ACT"
           package $PKG;
 
           import android.os.Bundle;
@@ -76,6 +93,7 @@ jobs:
               }
           }
           EOF
+          fi
 
       - name: Generate Release Keystore
         run: |
