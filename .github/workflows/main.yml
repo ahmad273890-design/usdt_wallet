@@ -33,9 +33,11 @@ jobs:
       - name: Install Dependencies & Add Android Platform
         run: |
           npm install
+          npm install @capacitor/local-notifications --no-save
           npx cap add android || true
           npx cap sync android
-          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <application/' "$MANIFEST"
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
           PKG=$(grep -o 'namespace "[^"]*"' android/app/build.gradle | cut -d'"' -f2)
           [ -z "$PKG" ] && PKG="com.alradwan.tronwallet"
