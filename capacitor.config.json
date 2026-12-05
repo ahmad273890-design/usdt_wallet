@@ -1,6 +1,8 @@
 {
-  "appId": "com.alradwan.tronwallet",
-  "appName": "TRON Wallet",
+  "appId": "com.tguard.wallet",
+  "appName": "T-Guard Wallet",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "server": {
+    "androidScheme": "https"
+  }
 }
