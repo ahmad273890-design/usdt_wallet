@@ -93,9 +93,26 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes pulseBanner {
+      0% { transform: translateY(-20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-banner { animation: pulseBanner 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-md mx-auto relative pb-28">
+
+  <!-- IN-APP LUXURY DEPOSIT BANNER (COMPLEMENTS ANDROID STATUS BAR NOTIFICATION) -->
+  <div id="luxuryDepositBanner" onclick="dismissDepositBanner()" class="hidden fixed top-3 left-3 right-3 max-w-md mx-auto z-[90] hero-card border border-emerald-400/50 rounded-2xl p-3.5 shadow-2xl shadow-emerald-500/25 flex items-center justify-between gap-3 cursor-pointer animate-banner">
+    <div class="flex items-center gap-3 overflow-hidden">
+      <div class="w-10 h-10 rounded-xl emerald-gradient flex items-center justify-center text-white font-extrabold text-lg shrink-0 shadow-md">↓</div>
+      <div class="overflow-hidden">
+        <div id="bannerDepositTitle" class="text-xs font-extrabold text-emerald-300 truncate">💰 تم استلام دفعة جديدة</div>
+        <div id="bannerDepositBody" class="text-[11px] text-slate-200 truncate">+0.00 USDT</div>
+      </div>
+    </div>
+    <span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-1 rounded-lg shrink-0">T-Guard</span>
+  </div>
 
   <!-- TOKEN DISCOVERY & ANTI-SCAM PROTECTED SEARCH MODAL -->
   <div id="tokenSearchModal" onclick="if(event.target===this) closeModal('tokenSearchModal')" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
@@ -664,6 +681,14 @@
             </button>
           </div>
 
+          <div class="flex items-center justify-between py-2 border-b border-white/5 text-xs">
+            <div>
+              <span data-i18n="settings_notif_label" class="text-slate-300 font-semibold block">إشعارات استلام الأموال</span>
+              <span id="notifStatusBadge" class="text-[11px] text-emerald-400 font-bold">مفعّلة (فورية)</span>
+            </div>
+            <button onclick="testLuxuryNotification()" data-i18n="btn_test_notif" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 font-bold text-[11px]">تجربة الإشعار</button>
+          </div>
+
           <div class="flex items-center justify-between py-2 text-xs">
             <div>
               <span data-i18n="settings_pin_label" class="text-slate-300 font-semibold block">قفل الحماية (PIN & Auto-Lock)</span>
@@ -731,7 +756,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">T-Guard v1.0.0</span>
+            <span class="font-mono text-slate-300">T-Guard v1.1.0 Notify</span>
           </div>
         </div>
 
@@ -1003,13 +1028,14 @@
     const CONTACTS_STORAGE_KEY = 'trc20_wallet_contacts_v1';
     const PRIVACY_MODE_KEY = 'trc20_privacy_mode_v3';
     const CUSTOM_TOKENS_KEY = 'trc20_custom_tokens_v1';
+    const LAST_NOTIFIED_TX_KEY = 'tguard_last_notified_tx_v1';
 
     let DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
     let feeConfig = { feePercent: 0.005, minFee: 0.50, maxFee: 25.00 };
     const FEE_TRX = 1.00;
     const SWAP_PLATFORM_FEE_PCT = 0.003;
 
-    // Anti-Impersonation Official Registry: Protected tickers mapped strictly to genuine TRON contracts
+    // Anti-Impersonation Official Registry
     const OFFICIAL_PROTECTED_CONTRACTS = {
       'USDT': 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
       'TETHER': 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
@@ -1032,12 +1058,8 @@
       const symKey = String(symbol || '').trim().toUpperCase();
       const nameKey = String(name || '').trim().toUpperCase();
       if (symKey === 'TRX' || nameKey === 'TRON') return true;
-      if (OFFICIAL_PROTECTED_CONTRACTS[symKey] && OFFICIAL_PROTECTED_CONTRACTS[symKey] !== contractAddr) {
-        return true;
-      }
-      if (OFFICIAL_PROTECTED_CONTRACTS[nameKey] && OFFICIAL_PROTECTED_CONTRACTS[nameKey] !== contractAddr) {
-        return true;
-      }
+      if (OFFICIAL_PROTECTED_CONTRACTS[symKey] && OFFICIAL_PROTECTED_CONTRACTS[symKey] !== contractAddr) return true;
+      if (OFFICIAL_PROTECTED_CONTRACTS[nameKey] && OFFICIAL_PROTECTED_CONTRACTS[nameKey] !== contractAddr) return true;
       return false;
     }
 
@@ -1062,6 +1084,8 @@
     let detectedContractCandidate = null;
     let contractLookupTimer = null;
     let liveApiSearchTimer = null;
+    let depositWatcherInterval = null;
+    let bannerHideTimer = null;
 
     let swapFromAssetObj = { symbol: 'TRX', contract: 'TRX', decimals: 6 };
     let swapToAssetObj = { symbol: 'USDT', contract: USDT_CONTRACT, decimals: 6 };
@@ -1133,7 +1157,7 @@
         chart_live_price: 'السعر المباشر في السوق', chart_your_balance: 'رصيدك الحالي', chart_cloud_loading: 'جاري مزامنة الشارت من السحابة...', chart_contract_label: 'نوع الأصل / العقد:', chart_send_prefix: 'إرسال', chart_history_prefix: 'سجل معاملات',
         recent_tx_title: 'آخر العمليات (USDT و TRX)', btn_view_all: 'عرض الكل', loading_tx: 'جاري تحميل السجل...', no_tx: 'لا توجد نتائج موثّقة مطابقة.', tx_in: 'استلام', tx_out: 'إرسال',
         trx_price_label: 'سعر عملة TRON (TRX)', trx_usd_val_label: 'قيمة رصيدك من TRX', full_tx_title: 'سجل المعاملات الكامل', btn_refresh_log: 'تحديث', btn_export_csv: 'تصدير CSV',
-        sec_lang_title: 'الأمان واللغة', settings_lang_label: 'لغة التطبيق', settings_pin_label: 'قفل الحماية (PIN & Auto-Lock)', pin_enabled: 'مفعّل (قفل تلقائي دقيقتين)', pin_disabled: 'غير مفعّل', btn_change_pin: 'تعيين / تغيير', btn_disable_pin: 'إيقاف',
+        sec_lang_title: 'الأمان واللغة', settings_lang_label: 'لغة التطبيق', settings_notif_label: 'إشعارات استلام الأموال', btn_test_notif: 'تجربة الإشعار', settings_pin_label: 'قفل الحماية (PIN & Auto-Lock)', pin_enabled: 'مفعّل (قفل تلقائي دقيقتين)', pin_disabled: 'غير مفعّل', btn_change_pin: 'تعيين / تغيير', btn_disable_pin: 'إيقاف',
         backup_title: 'النسخ الاحتياطي (12 كلمة والمفتاح)', backup_desc: 'احفظ عبارة الاسترداد أو المفتاح الخاص بأمان', pk_label: 'المفتاح الخاص (Private Key):', btn_show: 'إظهار', btn_hide: 'إخفاء', btn_copy_pk: 'نسخ المفتاح الخاص للحفظ',
         info_title: 'معلومات المحفظة والشبكة', supported_assets: 'العملات المدعومة', proxy_status: 'حالة الخادم الوسيط', privacy_policy_link: 'سياسة الخصوصية', btn_view_policy: 'عرض', app_version: 'إصدار التطبيق',
         btn_logout: 'تسجيل الخروج وحذف المحافظ من هذا الجهاز', nav_wallet: 'المحفظة', nav_activity: 'السجل والأسعار', nav_settings: 'الإعدادات',
@@ -1164,7 +1188,7 @@
         chart_live_price: 'Live Market Price', chart_your_balance: 'Your Balance', chart_cloud_loading: 'Syncing live chart from cloud...', chart_contract_label: 'Asset / Contract:', chart_send_prefix: 'Send', chart_history_prefix: 'History:',
         recent_tx_title: 'Recent Activity (USDT & TRX)', btn_view_all: 'View All', loading_tx: 'Loading transactions...', no_tx: 'No verified matching tokens found.', tx_in: 'Received', tx_out: 'Sent',
         trx_price_label: 'TRON (TRX) Live Price', trx_usd_val_label: 'Your TRX Value', full_tx_title: 'Full Transaction History', btn_refresh_log: 'Refresh', btn_export_csv: 'Export CSV',
-        sec_lang_title: 'Security & Language', settings_lang_label: 'App Language', settings_pin_label: 'Security PIN & Auto-Lock', pin_enabled: 'Enabled (2m Auto-Lock)', pin_disabled: 'Disabled', btn_change_pin: 'Set / Change', btn_disable_pin: 'Disable',
+        sec_lang_title: 'Security & Language', settings_lang_label: 'App Language', settings_notif_label: 'Incoming Deposit Alerts', btn_test_notif: 'Test Alert', settings_pin_label: 'Security PIN & Auto-Lock', pin_enabled: 'Enabled (2m Auto-Lock)', pin_disabled: 'Disabled', btn_change_pin: 'Set / Change', btn_disable_pin: 'Disable',
         backup_title: 'Backup (12-Word & Key)', backup_desc: 'Save your recovery phrase or private key safely', pk_label: 'Private Key:', btn_show: 'Show', btn_hide: 'Hide', btn_copy_pk: 'Copy Private Key',
         info_title: 'Wallet & Network Info', supported_assets: 'Supported Assets', proxy_status: 'Gateway Status', privacy_policy_link: 'Privacy Policy', btn_view_policy: 'View', app_version: 'App Version',
         btn_logout: 'Log Out & Remove All Wallets', nav_wallet: 'Wallet', nav_activity: 'Activity & Market', nav_settings: 'Settings',
@@ -1184,6 +1208,125 @@
 
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || TRANSLATIONS.ar[key] || key;
+    }
+
+    // --- T-GUARD LUXURY NOTIFICATION ENGINE ---
+    async function initTGuardNotifications() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+          const { LocalNotifications } = window.Capacitor.Plugins;
+          const perm = await LocalNotifications.checkPermissions();
+          if (perm.display !== 'granted') {
+            await LocalNotifications.requestPermissions();
+          }
+          await LocalNotifications.createChannel({
+            id: 'tguard_deposits',
+            name: 'T-Guard Incoming Transfers',
+            description: 'Instant alerts when USDT or TRX arrives in your wallet',
+            importance: 5,
+            visibility: 1,
+            lights: true,
+            lightColor: '#10b981',
+            vibration: true
+          });
+        } else if ('Notification' in window && Notification.permission === 'default') {
+          await Notification.requestPermission();
+        }
+      } catch (e) {}
+
+      startIncomingDepositWatcher();
+    }
+
+    function showInAppDepositBanner(title, body) {
+      const banner = document.getElementById('luxuryDepositBanner');
+      if (!banner) return;
+      document.getElementById('bannerDepositTitle').textContent = title;
+      document.getElementById('bannerDepositBody').textContent = body;
+      banner.classList.remove('hidden');
+      clearTimeout(bannerHideTimer);
+      bannerHideTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
+    }
+
+    function dismissDepositBanner() {
+      const banner = document.getElementById('luxuryDepositBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    async function triggerLuxuryDepositNotification(tx) {
+      const shortFrom = tx.from && tx.from.startsWith('T')
+        ? `${tx.from.slice(0, 6)}...${tx.from.slice(-5)}`
+        : 'TRON Network';
+
+      const title = currentLang === 'ar'
+        ? `💰 استلام +${tx.amount.toFixed(2)} ${tx.symbol} • T-Guard`
+        : `💰 Received +${tx.amount.toFixed(2)} ${tx.symbol} • T-Guard`;
+
+      const body = currentLang === 'ar'
+        ? `وصلت دفعة جديدة بقيمة ${tx.amount.toFixed(2)} ${tx.symbol} إلى محفظتك من (${shortFrom}).`
+        : `New deposit of ${tx.amount.toFixed(2)} ${tx.symbol} arrived from (${shortFrom}).`;
+
+      showInAppDepositBanner(title, body);
+
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+          const { LocalNotifications } = window.Capacitor.Plugins;
+          await LocalNotifications.schedule({
+            notifications: [{
+              id: Math.floor(Date.now() % 1000000),
+              title,
+              body,
+              largeBody: `${body}\nTXID: ${tx.txId ? tx.txId.slice(0, 14) + '...' : 'Confirmed'}`,
+              summaryText: 'T-Guard Secure Wallet',
+              channelId: 'tguard_deposits',
+              iconColor: '#10b981',
+              schedule: { at: new Date(Date.now() + 150) }
+            }]
+          });
+        } else if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+
+      refreshBalances();
+    }
+
+    function testLuxuryNotification() {
+      triggerLuxuryDepositNotification({
+        txId: 'TGUARD_DEMO_TX_99887766',
+        symbol: 'USDT',
+        amount: 25.00,
+        from: 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb'
+      });
+    }
+
+    function startIncomingDepositWatcher() {
+      if (depositWatcherInterval) clearInterval(depositWatcherInterval);
+      const checkNow = async () => {
+        if (!currentAddress) return;
+        try {
+          const res = await fetch(`${WORKER_URL}/api/check-incoming?address=${currentAddress}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const latest = data.latest;
+          if (!latest || !latest.txId) return;
+
+          const storageKey = `${LAST_NOTIFIED_TX_KEY}_${currentAddress}`;
+          const lastSeenTxId = localStorage.getItem(storageKey);
+
+          if (!lastSeenTxId) {
+            localStorage.setItem(storageKey, latest.txId);
+            return;
+          }
+
+          if (lastSeenTxId !== latest.txId) {
+            localStorage.setItem(storageKey, latest.txId);
+            await triggerLuxuryDepositNotification(latest);
+          }
+        } catch (e) {}
+      };
+
+      checkNow();
+      depositWatcherInterval = setInterval(checkNow, 15000);
     }
 
     // --- UNIVERSAL SEAMLESS SWAP ENGINE ---
@@ -1263,14 +1406,10 @@
       if (!chosen) return;
 
       if (swapPickerTarget === 'from') {
-        if (chosen.contract === swapToAssetObj.contract) {
-          swapToAssetObj = { ...swapFromAssetObj };
-        }
+        if (chosen.contract === swapToAssetObj.contract) swapToAssetObj = { ...swapFromAssetObj };
         swapFromAssetObj = { symbol: chosen.symbol, contract: chosen.contract, decimals: chosen.decimals };
       } else {
-        if (chosen.contract === swapFromAssetObj.contract) {
-          swapFromAssetObj = { ...swapToAssetObj };
-        }
+        if (chosen.contract === swapFromAssetObj.contract) swapFromAssetObj = { ...swapToAssetObj };
         swapToAssetObj = { symbol: chosen.symbol, contract: chosen.contract, decimals: chosen.decimals };
       }
 
@@ -1295,9 +1434,7 @@
 
     function setSwapPercent(pct) {
       let avail = getSwapAvailableBalance(swapFromAssetObj);
-      if (swapFromAssetObj.contract === 'TRX') {
-        avail = Math.max(0, avail - 15);
-      }
+      if (swapFromAssetObj.contract === 'TRX') avail = Math.max(0, avail - 15);
       const val = Number((avail * pct).toFixed(4));
       document.getElementById('swapAmountInput').value = val > 0 ? val : '';
       scheduleLiveSwapQuote();
@@ -1306,9 +1443,7 @@
     function buildSunSwapPath(fromObj, toObj) {
       const fromAddr = fromObj.contract === 'TRX' ? WTRX_CONTRACT : fromObj.contract;
       const toAddr = toObj.contract === 'TRX' ? WTRX_CONTRACT : toObj.contract;
-      if (fromAddr === WTRX_CONTRACT || toAddr === WTRX_CONTRACT) {
-        return [fromAddr, toAddr];
-      }
+      if (fromAddr === WTRX_CONTRACT || toAddr === WTRX_CONTRACT) return [fromAddr, toAddr];
       return [fromAddr, WTRX_CONTRACT, toAddr];
     }
 
@@ -1327,7 +1462,7 @@
       scheduleLiveSwapQuote(true);
     }
 
-    function scheduleLiveSwapQuote(isUnitRateOnly = false) {
+    function scheduleLiveSwapQuote() {
       clearTimeout(swapQuoteTimer);
       swapQuoteTimer = setTimeout(async () => {
         const inputAmt = parseFloat(document.getElementById('swapAmountInput').value) || 0;
@@ -1418,7 +1553,6 @@
           showToast(t('toast_sent_ok'));
           setTimeout(refreshBalances, 4000);
         } catch (err) {
-          console.error(err);
           showToast(t('toast_sent_fail'));
         } finally {
           btn.disabled = false;
@@ -1550,11 +1684,8 @@
 
       if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(q) && q !== USDT_CONTRACT) {
         const alreadyKnown = tokenDirectory.find(d => d.contract === q) || liveSearchResults.find(d => d.contract === q);
-        if (!alreadyKnown) {
-          lookupSmartContractOnChain(q);
-        } else {
-          document.getElementById('customContractCard').classList.add('hidden');
-        }
+        if (!alreadyKnown) lookupSmartContractOnChain(q);
+        else document.getElementById('customContractCard').classList.add('hidden');
       } else {
         document.getElementById('customContractCard').classList.add('hidden');
       }
@@ -1605,9 +1736,7 @@
           }));
 
         liveSearchResults.forEach(tok => {
-          if (!tokenDirectory.some(d => d.contract === tok.contract)) {
-            tokenDirectory.push(tok);
-          }
+          if (!tokenDirectory.some(d => d.contract === tok.contract)) tokenDirectory.push(tok);
         });
         renderTokenDirectoryList();
       } catch (e) {
@@ -1667,12 +1796,8 @@
     function confirmImportDetectedToken() {
       if (!detectedContractCandidate) return;
       const tok = detectedContractCandidate;
-      if (isImpersonatorToken(tok.symbol, tok.name, tok.contract)) {
-        return showToast(t('toast_scam_blocked'));
-      }
-      if (!tokenDirectory.some(d => d.contract === tok.contract)) {
-        tokenDirectory.unshift(tok);
-      }
+      if (isImpersonatorToken(tok.symbol, tok.name, tok.contract)) return showToast(t('toast_scam_blocked'));
+      if (!tokenDirectory.some(d => d.contract === tok.contract)) tokenDirectory.unshift(tok);
       if (!enabledCustomTokens.some(e => e.contract === tok.contract)) {
         enabledCustomTokens.push(tok);
         saveCustomTokensToStorage();
@@ -1688,9 +1813,7 @@
     function toggleCustomToken(contractAddr) {
       const tok = tokenDirectory.find(d => d.contract === contractAddr);
       if (!tok) return;
-      if (isImpersonatorToken(tok.symbol, tok.name, tok.contract)) {
-        return showToast(t('toast_scam_blocked'));
-      }
+      if (isImpersonatorToken(tok.symbol, tok.name, tok.contract)) return showToast(t('toast_scam_blocked'));
       const idx = enabledCustomTokens.findIndex(e => e.contract === contractAddr);
       if (idx >= 0) {
         enabledCustomTokens.splice(idx, 1);
@@ -1719,7 +1842,6 @@
       });
 
       list.sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0));
-
       if (countBadge) countBadge.textContent = list.length ? `${list.length}` : '';
 
       if (!list.length) {
@@ -1900,9 +2022,7 @@
         } catch (e) { return null; }
       }
       const pk = cleaned.replace(/^0x/, '');
-      if (/^[0-9a-fA-F]{64}$/.test(pk)) {
-        return { privateKey: pk, mnemonic: '' };
-      }
+      if (/^[0-9a-fA-F]{64}$/.test(pk)) return { privateKey: pk, mnemonic: '' };
       return null;
     }
 
@@ -2585,6 +2705,7 @@
       updatePinStatusUI();
       renderCustomTokensHomeList();
       refreshBalances();
+      initTGuardNotifications();
     }
 
     async function fetchTrxPrice() {
