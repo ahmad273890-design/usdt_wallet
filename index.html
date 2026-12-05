@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070a12" />
-  <title>TRON Wallet Pro | USDT & TRX</title>
+  <title>T-Guard Wallet | USDT & TRX</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,7 +113,7 @@
 
       <!-- Binance-Style Live Search Input -->
       <div class="relative">
-        <input id="modalTokenSearchInput" oninput="filterTokenDirectory()" type="text" data-i18n-placeholder="token_search_ph" placeholder="ابحث عن أي عملة (USDD, BTT, SUN...) أو الصق عقد T..." class="w-full px-10 py-3 rounded-2xl bg-slate-950/90 border border-amber-500/35 text-xs font-semibold text-white focus:outline-none focus:border-amber-400 shadow-inner" />
+        <input id="modalTokenSearchInput" oninput="filterTokenDirectory()" type="text" data-i18n-placeholder="token_search_ph" placeholder="ابحث عن أي عملة موثّقة أو الصق عقد T..." class="w-full px-10 py-3 rounded-2xl bg-slate-950/90 border border-amber-500/35 text-xs font-semibold text-white focus:outline-none focus:border-amber-400 shadow-inner" />
         <svg class="w-4 h-4 text-amber-400 absolute top-3.5 rtl:right-3.5 ltr:left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
         <div id="searchLiveSpinner" class="hidden w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin absolute top-3.5 rtl:left-9 ltr:right-9"></div>
         <button id="clearSearchBtn" onclick="clearTokenSearchInput()" class="hidden absolute top-3 rtl:left-3 ltr:right-3 text-slate-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
@@ -326,7 +326,7 @@
   <!-- PIN LOCK OVERLAY -->
   <div id="pinOverlay" class="hidden fixed inset-0 bg-[#070a12]/98 backdrop-blur-2xl z-[70] flex flex-col items-center justify-between p-6">
     <div class="w-full flex justify-between items-center pt-2">
-      <span class="text-xs font-bold text-slate-400">TRON Wallet Security</span>
+      <span class="text-xs font-bold text-slate-400">T-Guard Wallet Security</span>
       <button onclick="openLanguageModal()" class="lang-pill-3d px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-extrabold text-amber-300">
         <span id="pinFlagIcon" class="w-4 h-4 rounded-full overflow-hidden inline-flex shrink-0"></span>
         <span id="pinLangCode">AR</span>
@@ -382,7 +382,7 @@
       </div>
       <div>
         <div class="flex items-center gap-1">
-          <h1 id="activeWalletHeaderName" data-i18n="app_title" class="text-sm font-extrabold leading-tight tracking-tight max-w-[115px] truncate">محفظة TRON</h1>
+          <h1 id="activeWalletHeaderName" data-i18n="app_title" class="text-sm font-extrabold leading-tight tracking-tight max-w-[125px] truncate">T-Guard Wallet</h1>
           <span class="text-[10px] text-amber-400">▼</span>
         </div>
         <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
@@ -411,7 +411,7 @@
     <section id="onboardingView" class="hidden glass-card rounded-3xl p-6 text-center space-y-5 mt-6">
       <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-3xl font-extrabold shadow-xl shadow-emerald-500/25">₮</div>
       <div class="space-y-1.5">
-        <h2 data-i18n="welcome_title" class="text-xl font-extrabold">مرحباً بك في محفظة TRC20</h2>
+        <h2 data-i18n="welcome_title" class="text-xl font-extrabold">مرحباً بك في T-Guard Wallet</h2>
         <p data-i18n="welcome_desc" class="text-xs text-slate-400 leading-relaxed">أنشئ محفظة جديدة بعبارة استرداد (12 كلمة) أو استورد محفظتك الحالية عبر الـ 12 كلمة أو المفتاح الخاص.</p>
       </div>
       <div class="space-y-3 pt-2">
@@ -731,7 +731,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v3.4.0 SafeSearch</span>
+            <span class="font-mono text-slate-300">T-Guard v1.0.0</span>
           </div>
         </div>
 
@@ -946,7 +946,7 @@
   <div id="receiptModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden flex items-end sm:items-center justify-center p-4">
     <div class="hero-card animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold text-amber-400 tracking-wide">TRON WALLET RECEIPT</span>
+        <span class="text-xs font-extrabold text-amber-400 tracking-wide">T-GUARD WALLET RECEIPT</span>
         <button onclick="closeModal('receiptModal')" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
       </div>
       <div class="text-center space-y-2 py-2">
@@ -1031,7 +1031,7 @@
     function isImpersonatorToken(symbol, name, contractAddr) {
       const symKey = String(symbol || '').trim().toUpperCase();
       const nameKey = String(name || '').trim().toUpperCase();
-      if (symKey === 'TRX' || nameKey === 'TRON') return true; // Native coin has no TRC20 contract
+      if (symKey === 'TRX' || nameKey === 'TRON') return true;
       if (OFFICIAL_PROTECTED_CONTRACTS[symKey] && OFFICIAL_PROTECTED_CONTRACTS[symKey] !== contractAddr) {
         return true;
       }
@@ -1123,8 +1123,8 @@
         unverified_contract_warn: '⚠️ تنبيه: هذا العقد غير موثّق رسمياً؛ تأكد من مصدره قبل التعامل لتجنب العملات الوهمية.',
         toast_scam_blocked: '🛡️ تم حظر العقد: ينتحل اسم عملة رسمية!',
         btn_manage_tokens: 'إدارة العملات', home_search_ph: 'ابحث في العملات الموثّقة أو الصق عقداً...', btn_explore_all: 'بحث آمن', toast_token_added: 'تمت إضافة العملة إلى محفظتك!', toast_token_removed: 'تم إخفاء العملة',
-        app_title: 'محفظة TRON', status_online: 'متصل', status_offline: 'غير متصل', proxy_active: 'نشط ومشفر',
-        welcome_title: 'مرحباً بك في محفظة TRC20', welcome_desc: 'أنشئ محفظة جديدة بعبارة استرداد (12 كلمة) أو استورد محفظتك الحالية.',
+        app_title: 'T-Guard Wallet', status_online: 'متصل', status_offline: 'غير متصل', proxy_active: 'نشط ومشفر',
+        welcome_title: 'مرحباً بك في T-Guard Wallet', welcome_desc: 'أنشئ محفظة جديدة بعبارة استرداد (12 كلمة) أو استورد محفظتك الحالية.',
         btn_create_wallet: '+ إنشاء محفظة جديدة (12 كلمة)', btn_import_wallet: 'استيراد (12 كلمة أو المفتاح الخاص)', label_enter_pk: 'أدخل 12 كلمة (Seed Phrase) أو المفتاح الخاص:', btn_confirm_import: 'تأكيد الاستيراد',
         total_usdt_label: 'إجمالي رصيد USDT المتاح', btn_refresh: 'تحديث', trx_gas_label: 'رصيد ترون (TRX / الرسوم):', btn_send_short: 'إرسال', unified_addr_label: 'عنوانك الموحد:', btn_copy: 'نسخ',
         btn_send_asset: 'إرسال عملة', btn_receive_qr: 'استلام', btn_swap: 'مبادلة', tokens_section_title: 'الرموز المميزة',
@@ -1154,8 +1154,8 @@
         unverified_contract_warn: '⚠️ Warning: Unverified contract. Verify its source to avoid fake scam tokens.',
         toast_scam_blocked: '🛡️ Blocked: Impersonates an official token!',
         btn_manage_tokens: 'Manage Tokens', home_search_ph: 'Search verified tokens or paste contract...', btn_explore_all: 'Safe Search', toast_token_added: 'Token added to wallet!', toast_token_removed: 'Token hidden',
-        app_title: 'TRON Wallet', status_online: 'Online', status_offline: 'Offline', proxy_active: 'Active & Encrypted',
-        welcome_title: 'Welcome to TRC20 Wallet', welcome_desc: 'Create a new 12-word self-custody wallet or import via Seed Phrase / Private Key.',
+        app_title: 'T-Guard Wallet', status_online: 'Online', status_offline: 'Offline', proxy_active: 'Active & Encrypted',
+        welcome_title: 'Welcome to T-Guard Wallet', welcome_desc: 'Create a new 12-word self-custody wallet or import via Seed Phrase / Private Key.',
         btn_create_wallet: '+ Create New Wallet (12-Word)', btn_import_wallet: 'Import (12-Word or Private Key)', label_enter_pk: 'Enter 12-Word Seed Phrase or 64-char Private Key:', btn_confirm_import: 'Confirm Import',
         total_usdt_label: 'Available USDT Balance', btn_refresh: 'Refresh', trx_gas_label: 'TRON Balance (TRX / Gas):', btn_send_short: 'Send', unified_addr_label: 'Unified Address:', btn_copy: 'Copy',
         btn_send_asset: 'Send', btn_receive_qr: 'Receive', btn_swap: 'Swap', tokens_section_title: 'Tokens',
@@ -1178,8 +1178,8 @@
         toast_pin_set: 'PIN enabled!', toast_pin_mismatch: 'PINs do not match', toast_pin_wrong: 'Incorrect PIN', toast_pin_off: 'PIN disabled', toast_copied_addr: 'Address copied!', toast_copied_pk: 'Private Key copied!', toast_copied_seed: 'Seed phrase copied!',
         toast_invalid_addr: 'Invalid TRON address', toast_insufficient: 'Insufficient balance', toast_low_gas: 'Low TRX balance for gas', toast_sent_ok: 'Sent successfully!', toast_sent_fail: 'Failed: check TRX gas & liquidity', toast_csv_ok: 'CSV statement exported!', confirm_logout: 'Are you sure? Back up your keys first!'
       },
-      de: { dir: 'ltr', app_title: 'TRON Wallet', status_online: 'Verbunden', status_offline: 'Getrennt', proxy_active: 'Aktiv', btn_send_short: 'Senden', btn_receive_qr: 'Empfangen', btn_swap: 'Tauschen', tokens_section_title: 'Token', btn_manage_tokens: 'Verwalten', home_search_ph: 'Token suchen...', btn_export_csv: 'CSV Export', privacy_policy_link: 'Datenschutz', btn_view_policy: 'Ansehen', nav_wallet: 'Wallet', nav_activity: 'Verlauf', nav_settings: 'Einstellungen' },
-      ru: { dir: 'ltr', app_title: 'TRON Кошелёк', status_online: 'В сети', status_offline: 'Нет сети', proxy_active: 'Активен', btn_send_short: 'Отправить', btn_receive_qr: 'Получить', btn_swap: 'Обмен', tokens_section_title: 'Токены', btn_manage_tokens: 'Управление', home_search_ph: 'Поиск токена...', btn_export_csv: 'Экспорт CSV', privacy_policy_link: 'Конфиденциальность', btn_view_policy: 'Открыть', nav_wallet: 'Кошелёк', nav_activity: 'История', nav_settings: 'Настройки' }
+      de: { dir: 'ltr', app_title: 'T-Guard Wallet', status_online: 'Verbunden', status_offline: 'Getrennt', proxy_active: 'Aktiv', btn_send_short: 'Senden', btn_receive_qr: 'Empfangen', btn_swap: 'Tauschen', tokens_section_title: 'Token', btn_manage_tokens: 'Verwalten', home_search_ph: 'Token suchen...', btn_export_csv: 'CSV Export', privacy_policy_link: 'Datenschutz', btn_view_policy: 'Ansehen', nav_wallet: 'Wallet', nav_activity: 'Verlauf', nav_settings: 'Einstellungen' },
+      ru: { dir: 'ltr', app_title: 'T-Guard Wallet', status_online: 'В сети', status_offline: 'Нет сети', proxy_active: 'Активен', btn_send_short: 'Отправить', btn_receive_qr: 'Получить', btn_swap: 'Обмен', tokens_section_title: 'Токены', btn_manage_tokens: 'Управление', home_search_ph: 'Поиск токена...', btn_export_csv: 'Экспорт CSV', privacy_policy_link: 'Конфиденциальность', btn_view_policy: 'Открыть', nav_wallet: 'Кошелёк', nav_activity: 'История', nav_settings: 'Настройки' }
     };
 
     function t(key) {
@@ -1435,7 +1435,6 @@
     function loadCustomTokensFromStorage() {
       try {
         const raw = JSON.parse(localStorage.getItem(CUSTOM_TOKENS_KEY) || '[]');
-        // Strip any fake impersonator tokens if previously saved
         enabledCustomTokens = raw.filter(tok => !isImpersonatorToken(tok.symbol, tok.name, tok.contract));
       } catch (e) { enabledCustomTokens = []; }
       enabledCustomTokens.forEach(tok => {
@@ -1460,7 +1459,7 @@
           const sym = item.symbol || 'TRC20';
           const nm = item.name || sym;
           if (!addr || addr === USDT_CONTRACT || !addr.startsWith('T')) return;
-          if (isImpersonatorToken(sym, nm, addr)) return; // Block scam clones
+          if (isImpersonatorToken(sym, nm, addr)) return;
 
           if (!tokenDirectory.some(d => d.contract === addr)) {
             tokenDirectory.push({
@@ -1469,7 +1468,7 @@
               contract: addr,
               decimals: Number(item.decimals || 6),
               featured: false,
-              verified: true, // Curated SunSwap official list
+              verified: true,
               price: 0,
               logo: item.logoURI || '',
               color: 'indigo-token-gradient'
@@ -1580,7 +1579,6 @@
         const data = await res.json();
         const items = Array.isArray(data.tokens) ? data.tokens : [];
 
-        // Filter out Unsafe/Scam/Unverified clones automatically
         liveSearchResults = items
           .filter(it => {
             const addr = it.contractAddress;
@@ -1588,10 +1586,8 @@
             const nm = it.name || sym;
             if (!addr || addr === USDT_CONTRACT || !addr.startsWith('T')) return false;
             if (isImpersonatorToken(sym, nm, addr)) return false;
-            // Filter out unsafe reputation tokens (level '3' or '4' in TronScan means suspicious/unsafe)
             const rep = String(it.reputation || it.level || '').toLowerCase();
             if (rep === '3' || rep === '4' || rep === 'unsafe' || rep === 'suspicious') return false;
-            // Require either VIP/verified status or legitimate liquidity/holders
             const isVerified = Boolean(it.vip || it.blueTag || it.isTop);
             const hasRealActivity = Number(it.nrOfTokenHolders || 0) >= 50;
             return isVerified || hasRealActivity;
@@ -1647,7 +1643,6 @@
           const symbol = String(symRaw || 'TRC20');
           const decimals = Number(decRaw || 6);
 
-          // Block impersonators (e.g. fake USDT contract)
           if (isImpersonatorToken(symbol, name, contractAddr)) {
             titleEl.textContent = t('toast_scam_blocked');
             titleEl.className = 'text-xs font-extrabold text-red-400 mt-0.5';
@@ -1723,7 +1718,6 @@
         return item.symbol.toLowerCase().includes(q) || item.name.toLowerCase().includes(q) || item.contract.toLowerCase().includes(q);
       });
 
-      // Sort verified tokens first
       list.sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0));
 
       if (countBadge) countBadge.textContent = list.length ? `${list.length}` : '';
@@ -1919,7 +1913,7 @@
 
       const legacyPk = localStorage.getItem(STORAGE_KEY);
       if (walletsList.length === 0 && legacyPk && legacyPk.length === 64) {
-        walletsList.push({ id: 'w_' + Date.now(), name: 'Main Wallet', privateKey: legacyPk, mnemonic: '' });
+        walletsList.push({ id: 'w_' + Date.now(), name: 'T-Guard Main', privateKey: legacyPk, mnemonic: '' });
         saveWalletsToStorage();
       }
     }
@@ -1990,7 +1984,7 @@
     async function createAdditionalWallet() {
       const acc = generateBip39TronAccount();
       if (!acc) return showToast('Error');
-      const newW = { id: 'w_' + Date.now(), name: 'Wallet #' + (walletsList.length + 1), privateKey: acc.privateKey, mnemonic: acc.mnemonic };
+      const newW = { id: 'w_' + Date.now(), name: 'T-Guard #' + (walletsList.length + 1), privateKey: acc.privateKey, mnemonic: acc.mnemonic };
       walletsList.push(newW);
       activeWalletObj = newW;
       saveWalletsToStorage();
@@ -2001,7 +1995,7 @@
     }
 
     function importAdditionalWallet() {
-      const name = document.getElementById('mwNewNameInput').value.trim() || ('Wallet #' + (walletsList.length + 1));
+      const name = document.getElementById('mwNewNameInput').value.trim() || ('T-Guard #' + (walletsList.length + 1));
       const secret = document.getElementById('mwSecretInput').value;
       const parsed = parseSecretToTronAccount(secret);
       if (!parsed) return showToast('Invalid 12-word phrase or Private Key');
@@ -2060,7 +2054,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `TRON-Statement-${currentAddress.slice(0, 6)}.csv`;
+      a.download = `TGuard-Statement-${currentAddress.slice(0, 6)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2362,7 +2356,7 @@
       document.getElementById('receiptFeeDisplay').textContent = `${fee.toFixed(2)} ${asset}`;
       document.getElementById('receiptDateDisplay').textContent = nowStr;
       document.getElementById('receiptTxIdDisplay').textContent = shortTx;
-      lastReceiptText = `✅ TRON Wallet Receipt\nAmount: ${amount.toFixed(2)} ${asset}\nTo: ${to}\nFee: ${fee.toFixed(2)} ${asset}\nDate: ${nowStr}\nTXID: https://tronscan.org/#/transaction/${txId}`;
+      lastReceiptText = `✅ T-Guard Wallet Receipt\nAmount: ${amount.toFixed(2)} ${asset}\nTo: ${to}\nFee: ${fee.toFixed(2)} ${asset}\nDate: ${nowStr}\nTXID: https://tronscan.org/#/transaction/${txId}`;
       document.getElementById('receiptModal').classList.remove('hidden');
     }
 
@@ -2383,7 +2377,7 @@
         ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 900, 1120);
         drawRoundRect(ctx, 48, 48, 804, 1024, 44);
         ctx.fillStyle = 'rgba(17, 24, 39, 0.88)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)'; ctx.stroke();
-        ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TRON WALLET • OFFICIAL RECEIPT', 450, 130);
+        ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('T-GUARD WALLET • OFFICIAL RECEIPT', 450, 130);
         const badgeGrad = ctx.createLinearGradient(386, 180, 514, 308); badgeGrad.addColorStop(0, '#10b981'); badgeGrad.addColorStop(1, '#059669');
         drawRoundRect(ctx, 386, 180, 128, 128, 36); ctx.fillStyle = badgeGrad; ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2404,7 +2398,7 @@
           const v = row.value.length > 42 ? (row.value.slice(0, 22) + '...' + row.value.slice(-16)) : row.value;
           ctx.fillText(v, 130, curY + 34); curY += 96;
         });
-        ctx.textAlign = 'center'; ctx.fillStyle = '#64748b'; ctx.font = '600 20px Inter, sans-serif'; ctx.fillText('Verified on TRON Mainnet (TRC20) • tronscan.org', 450, 1015);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#64748b'; ctx.font = '600 20px Inter, sans-serif'; ctx.fillText('Verified on TRON Mainnet (TRC20) • T-Guard Wallet', 450, 1015);
         canvas.toBlob((blob) => resolve(blob), 'image/png');
       });
     }
@@ -2413,13 +2407,13 @@
       try {
         const blob = await generateReceiptImageBlob();
         if (!blob) return;
-        const file = new File([blob], 'TRON-Receipt.png', { type: 'image/png' });
+        const file = new File([blob], 'TGuard-Receipt.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'TRON Transfer Receipt', text: lastReceiptText });
+          await navigator.share({ files: [file], title: 'T-Guard Transfer Receipt', text: lastReceiptText });
           return;
         }
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'TRON-Receipt.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.href = url; a.download = 'TGuard-Receipt.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         showToast(t('toast_receipt_saved'));
       } catch (e) { copyTransactionReceipt(); }
     }
@@ -2520,7 +2514,7 @@
       }
     }
 
-    function initTronWeb(privateKey, mnemonic = '', name = 'Main Wallet') {
+    function initTronWeb(privateKey, mnemonic = '', name = 'T-Guard Wallet') {
       tronWebInstance = new TronWeb({ fullHost: WORKER_URL, privateKey });
       currentPrivateKey = privateKey;
       currentMnemonic = mnemonic || '';
@@ -2561,7 +2555,7 @@
         let pk = '', mn = '';
         if (bip) { pk = bip.privateKey; mn = bip.mnemonic; }
         else { const acc = await new TronWeb({ fullHost: WORKER_URL }).createAccount(); pk = acc.privateKey; }
-        const w = { id: 'w_' + Date.now(), name: 'Main Wallet', privateKey: pk, mnemonic: mn };
+        const w = { id: 'w_' + Date.now(), name: 'T-Guard Wallet', privateKey: pk, mnemonic: mn };
         walletsList = [w]; activeWalletObj = w; saveWalletsToStorage();
         initTronWeb(w.privateKey, w.mnemonic, w.name);
         showDashboard();
@@ -2573,7 +2567,7 @@
     function importWallet() {
       const parsed = parseSecretToTronAccount(document.getElementById('importKeyInput').value);
       if (!parsed) return showToast('Invalid 12-word phrase or Private Key');
-      const w = { id: 'w_' + Date.now(), name: 'Main Wallet', privateKey: parsed.privateKey, mnemonic: parsed.mnemonic };
+      const w = { id: 'w_' + Date.now(), name: 'T-Guard Wallet', privateKey: parsed.privateKey, mnemonic: parsed.mnemonic };
       walletsList = [w]; activeWalletObj = w; saveWalletsToStorage();
       initTronWeb(w.privateKey, w.mnemonic, w.name);
       showDashboard();
