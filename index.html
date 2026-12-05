@@ -237,49 +237,82 @@
     </div>
   </div>
 
-  <!-- SWAP MODAL (TRX <-> USDT via SunSwap V2) -->
-  <div id="swapModal" onclick="if(event.target===this) closeModal('swapModal')" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="glass-card animate-sheet w-full max-w-md rounded-3xl p-5 space-y-4">
+  <!-- UNIVERSAL SEAMLESS SWAP MODAL (ANY TRC20 / TRX <-> USDT) -->
+  <div id="swapModal" onclick="if(event.target===this) closeModal('swapModal')" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 data-i18n="swap_title" class="text-base font-extrabold text-white">مبادلة فورية (SunSwap V2)</h3>
-          <p data-i18n="swap_sub" class="text-[11px] text-emerald-400 font-semibold">تحويل مباشر على البلوكتشين بدون وسيط</p>
+          <h3 data-i18n="swap_title" class="text-base font-extrabold text-white">مبادلة فورية ذكية</h3>
+          <p data-i18n="swap_sub" class="text-[11px] text-emerald-400 font-semibold">حوّل أي عملة رقمية إلى USDT بلمسة واحدة</p>
         </div>
-        <button onclick="closeModal('swapModal')" class="text-slate-400 hover:text-white p-1">✕</button>
+        <button onclick="closeModal('swapModal')" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
       </div>
 
-      <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3.5 space-y-2">
-        <div class="flex justify-between text-xs">
-          <span data-i18n="swap_from" class="text-slate-400">من:</span>
-          <span id="swapFromAvail" class="text-slate-300 font-bold ltr">0.00</span>
+      <!-- Inline Asset Picker Drawer (No external tabs) -->
+      <div id="swapAssetPickerDrawer" class="hidden bg-slate-950/95 border border-amber-500/30 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="swapPickerTitle" class="text-[11px] font-extrabold text-amber-300">اختر العملة:</span>
+          <button onclick="document.getElementById('swapAssetPickerDrawer').classList.add('hidden')" class="text-xs text-slate-400 px-1.5">✕</button>
+        </div>
+        <div id="swapAssetPickerList" class="max-h-40 overflow-y-auto space-y-1.5"></div>
+      </div>
+
+      <!-- FROM BOX -->
+      <div class="bg-slate-900/95 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span data-i18n="swap_from" class="text-slate-400 font-semibold">تبيع (من):</span>
+          <div class="flex items-center gap-1.5 ltr">
+            <span id="swapFromAvail" class="text-slate-300 font-bold">0.00</span>
+            <button onclick="setSwapPercent(0.25)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] font-extrabold text-amber-300">25%</button>
+            <button onclick="setSwapPercent(0.50)" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] font-extrabold text-amber-300">50%</button>
+            <button onclick="setSwapPercent(1.0)" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[10px] font-extrabold text-emerald-400">MAX</button>
+          </div>
         </div>
         <div class="flex items-center gap-3">
-          <span id="swapFromBadge" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs shrink-0">TRX</span>
-          <input id="swapAmountInput" oninput="updateSwapEstimate()" type="number" step="0.01" placeholder="0.00" class="w-full bg-transparent text-xl font-extrabold text-white ltr focus:outline-none text-right" />
+          <button type="button" onclick="openSwapAssetPicker('from')" id="swapFromSelectorBtn" class="px-3 py-2 rounded-xl lang-pill-3d flex items-center gap-2 shrink-0">
+            <span id="swapFromBadge" class="text-xs font-extrabold text-amber-300">TRX</span>
+            <span class="text-[9px] text-slate-400">▼</span>
+          </button>
+          <input id="swapAmountInput" oninput="scheduleLiveSwapQuote()" type="number" step="any" placeholder="0.00" class="w-full bg-transparent text-2xl font-extrabold text-white ltr focus:outline-none text-right" />
         </div>
       </div>
 
-      <div class="flex justify-center -my-2 relative z-10">
-        <button onclick="flipSwapDirection()" class="w-10 h-10 rounded-full lang-pill-3d flex items-center justify-center text-amber-400 font-extrabold active:rotate-180 transition">⇅</button>
+      <!-- FLIP BUTTON -->
+      <div class="flex justify-center -my-2.5 relative z-10">
+        <button type="button" onclick="flipSwapDirection()" class="w-10 h-10 rounded-full lang-pill-3d flex items-center justify-center text-amber-400 font-extrabold active:rotate-180 transition duration-200">⇅</button>
       </div>
 
-      <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3.5 space-y-2">
-        <div class="flex justify-between text-xs">
-          <span data-i18n="swap_to_est" class="text-slate-400">إلى (تقديري):</span>
-          <span id="swapRateLabel" class="text-amber-400 font-bold ltr">1 TRX ≈ $0.0000</span>
+      <!-- TO BOX -->
+      <div class="bg-slate-900/95 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span data-i18n="swap_to_est" class="text-slate-400 font-semibold">تستلم (إلى):</span>
+          <span id="swapRateLabel" class="text-amber-400 font-bold ltr text-[11px]">1 TRX ≈ $0.0000</span>
         </div>
-        <div class="flex items-center justify-between">
-          <span id="swapToBadge" class="px-3 py-1.5 rounded-xl emerald-gradient text-white font-extrabold text-xs shrink-0">USDT</span>
-          <span id="swapEstimatedOutput" class="text-xl font-extrabold text-emerald-400 ltr">0.00</span>
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" onclick="openSwapAssetPicker('to')" id="swapToSelectorBtn" class="px-3 py-2 rounded-xl emerald-gradient flex items-center gap-2 shrink-0 shadow-md">
+            <span id="swapToBadge" class="text-xs font-extrabold text-white">USDT</span>
+            <span class="text-[9px] text-white/80">▼</span>
+          </button>
+          <div class="text-right ltr overflow-hidden">
+            <span id="swapEstimatedOutput" class="text-2xl font-extrabold text-emerald-400 block truncate">0.00</span>
+          </div>
         </div>
       </div>
 
-      <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 text-[11px] text-amber-300 leading-relaxed" data-i18n="swap_note">
-        يتم التنفيذ عبر عقد SunSwap V2 الرسمي (Slippage 1.5%). تأكد من وجود طاقة/TRX كافية لرسوم الشبكة.
+      <!-- Route & Transparency Pill -->
+      <div class="bg-black/40 border border-white/5 rounded-2xl p-3 space-y-1.5 text-[11px]">
+        <div class="flex justify-between">
+          <span data-i18n="swap_route_label" class="text-slate-400">مسار السيولة الذكي:</span>
+          <span id="swapRouteDisplay" class="font-mono font-bold text-amber-300 ltr">TRX → USDT</span>
+        </div>
+        <div class="flex justify-between">
+          <span data-i18n="service_fee_label" class="text-slate-400">رسوم الخدمة (المنصة):</span>
+          <span class="font-bold text-emerald-400 ltr">0.30%</span>
+        </div>
       </div>
 
-      <button id="confirmSwapBtn" onclick="executeSunSwap()" data-i18n="btn_confirm_swap" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20">
-        تأكيد المبادلة الآن
+      <button id="confirmSwapBtn" onclick="executeUniversalSwap()" data-i18n="btn_confirm_swap" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
+        تأكيد المبادلة الفورية
       </button>
     </div>
   </div>
@@ -692,7 +725,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v3.2.0 LiveSearch</span>
+            <span class="font-mono text-slate-300">v3.3.0 UniversalSwap</span>
           </div>
         </div>
 
@@ -778,9 +811,9 @@
           <svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
           <span id="detailSendBtnText">إرسال USDT</span>
         </button>
-        <button onclick="openReceiveModal()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
-          <span data-i18n="btn_receive_qr">استلام (QR)</span>
+        <button onclick="openSwapFromTokenDetail()" class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 border border-amber-500/25 font-extrabold text-sm text-amber-300 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+          <span data-i18n="btn_swap">مبادلة</span>
         </button>
       </div>
 
@@ -968,8 +1001,8 @@
     let DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
     let feeConfig = { feePercent: 0.005, minFee: 0.50, maxFee: 25.00 };
     const FEE_TRX = 1.00;
+    const SWAP_PLATFORM_FEE_PCT = 0.003; // 0.3% developer swap fee
 
-    // Built-in Core + Live SunSwap & TronScan Token Directory
     const DEFAULT_TRC20_DIRECTORY = [
       { symbol: 'USDD', name: 'Decentralized USD', contract: 'TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn', decimals: 18, featured: true, price: 1.00, color: 'emerald-gradient' },
       { symbol: 'BTT', name: 'BitTorrent', contract: 'TAFjULxiVgT4qWk6UZwjqwZXTSaGaqnVp4', decimals: 18, featured: true, price: 0.0000012, color: 'gold-gradient' },
@@ -992,6 +1025,13 @@
     let contractLookupTimer = null;
     let liveApiSearchTimer = null;
 
+    // Universal Swap State
+    let swapFromAssetObj = { symbol: 'TRX', contract: 'TRX', decimals: 6 };
+    let swapToAssetObj = { symbol: 'USDT', contract: USDT_CONTRACT, decimals: 6 };
+    let swapPickerTarget = 'from';
+    let swapQuoteTimer = null;
+    let latestLiveSwapOut = 0;
+
     let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'ar';
     let isPrivacyHidden = localStorage.getItem(PRIVACY_MODE_KEY) === '1';
     let tronWebInstance = null;
@@ -1009,7 +1049,6 @@
     let activeDetailAsset = 'USDT';
     let activeChartInterval = '24h';
     let activeChartPoints = [];
-    let swapFromAsset = 'TRX';
     let pkVisible = false;
     let isOnlineState = false;
     let lastReceiptText = '';
@@ -1051,7 +1090,7 @@
         total_usdt_label: 'إجمالي رصيد USDT المتاح', btn_refresh: 'تحديث', trx_gas_label: 'رصيد ترون (TRX / الرسوم):', btn_send_short: 'إرسال', unified_addr_label: 'عنوانك الموحد:', btn_copy: 'نسخ',
         btn_send_asset: 'إرسال عملة', btn_receive_qr: 'استلام', btn_swap: 'مبادلة', tokens_section_title: 'الرموز المميزة',
         mw_title: 'إدارة المحافظ (Multi-Wallet)', mw_sub: 'بدّل بين محافظك أو أضف محفظة جديدة', mw_btn_create: '+ محفظة جديدة (12 كلمة)', mw_btn_import: 'استيراد محفظة', mw_name_ph: 'اسم المحفظة (مثلاً: محفظة العمل)', mw_secret_ph: 'أدخل 12 كلمة أو المفتاح الخاص (64 حرفاً)...',
-        swap_title: 'مبادلة فورية (SunSwap V2)', swap_sub: 'تحويل مباشر على البلوكتشين بدون وسيط', swap_from: 'من:', swap_to_est: 'إلى (تقديري):', swap_note: 'يتم التنفيذ عبر عقد SunSwap V2 الرسمي (Slippage 1.5%). تأكد من وجود طاقة/TRX كافية.', btn_confirm_swap: 'تأكيد المبادلة الآن',
+        swap_title: 'مبادلة فورية ذكية', swap_sub: 'حوّل أي عملة رقمية إلى USDT بلمسة واحدة', swap_from: 'تبيع (من):', swap_to_est: 'تستلم (إلى):', swap_route_label: 'مسار السيولة الذكي:', btn_confirm_swap: 'تأكيد المبادلة الفورية',
         chart_live_price: 'السعر المباشر في السوق', chart_your_balance: 'رصيدك الحالي', chart_cloud_loading: 'جاري مزامنة الشارت من السحابة...', chart_contract_label: 'نوع الأصل / العقد:', chart_send_prefix: 'إرسال', chart_history_prefix: 'سجل معاملات',
         recent_tx_title: 'آخر العمليات (USDT و TRX)', btn_view_all: 'عرض الكل', loading_tx: 'جاري تحميل السجل...', no_tx: 'لا توجد نتائج مطابقة.', tx_in: 'استلام', tx_out: 'إرسال',
         trx_price_label: 'سعر عملة TRON (TRX)', trx_usd_val_label: 'قيمة رصيدك من TRX', full_tx_title: 'سجل المعاملات الكامل', btn_refresh_log: 'تحديث', btn_export_csv: 'تصدير CSV',
@@ -1067,7 +1106,7 @@
         receive_modal_title: 'استلام USDT و TRX', unified_badge: 'عنوان موحد يدعم USDT (TRC20) و TRX معاً', receive_gas_hint: 'لشحن طاقة الرسوم، أرسل عملة TRX إلى هذا العنوان نفسه:', btn_copy_unified: 'نسخ العنوان الموحد',
         pin_enter_title: 'أدخل رمز الحماية (PIN)', pin_enter_sub: 'أدخل الرمز المكون من 4 أرقام للمتابعة', pin_setup_title: 'تعيين رمز حماية جديد (PIN)', pin_setup_sub: 'اختر 4 أرقام لحماية محفظتك', pin_confirm_title: 'تأكيد رمز الحماية (PIN)', pin_confirm_sub: 'أعد إدخال الرمز للتأكيد', pin_cancel: 'إلغاء', pin_skip: 'تخطي حالياً',
         toast_pin_set: 'تم تفعيل قفل الحماية!', toast_pin_mismatch: 'الرمزان غير متطابقين', toast_pin_wrong: 'رمز PIN غير صحيح', toast_pin_off: 'تم إيقاف القفل', toast_copied_addr: 'تم نسخ العنوان!', toast_copied_pk: 'تم نسخ المفتاح!', toast_copied_seed: 'تم نسخ عبارة الاسترداد!',
-        toast_invalid_addr: 'عنوان المستلم غير صحيح', toast_insufficient: 'الرصيد غير كافٍ', toast_low_gas: 'رصيد TRX غير كافٍ للرسوم', toast_sent_ok: 'تم الإرسال بنجاح!', toast_sent_fail: 'فشلت العملية: تأكد من رصيد TRX', toast_csv_ok: 'تم تصدير كشف الحساب CSV!', confirm_logout: 'هل أنت متأكد؟ احفظ مفاتيحك قبل الخروج!'
+        toast_invalid_addr: 'عنوان المستلم غير صحيح', toast_insufficient: 'الرصيد غير كافٍ', toast_low_gas: 'رصيد TRX غير كافٍ للرسوم', toast_sent_ok: 'تم الإرسال بنجاح!', toast_sent_fail: 'فشلت العملية: تأكد من رصيد TRX والسيولة', toast_csv_ok: 'تم تصدير كشف الحساب CSV!', confirm_logout: 'هل أنت متأكد؟ احفظ مفاتيحك قبل الخروج!'
       },
       en: {
         dir: 'ltr', lang_modal_title: 'Select App Language', lang_modal_sub: 'Instant interface & layout switch', lang_active_badge: 'Active ✓', lang_select_badge: 'Select',
@@ -1080,7 +1119,7 @@
         total_usdt_label: 'Available USDT Balance', btn_refresh: 'Refresh', trx_gas_label: 'TRON Balance (TRX / Gas):', btn_send_short: 'Send', unified_addr_label: 'Unified Address:', btn_copy: 'Copy',
         btn_send_asset: 'Send', btn_receive_qr: 'Receive', btn_swap: 'Swap', tokens_section_title: 'Tokens',
         mw_title: 'Multi-Wallet Manager', mw_sub: 'Switch wallets or add a new account', mw_btn_create: '+ New Wallet (12-Word)', mw_btn_import: 'Import Wallet', mw_name_ph: 'Wallet Name (e.g. Business)', mw_secret_ph: 'Enter 12-word phrase or 64-char Private Key...',
-        swap_title: 'Instant Swap (SunSwap V2)', swap_sub: 'Direct on-chain decentralized swap', swap_from: 'From:', swap_to_est: 'To (Estimated):', swap_note: 'Executed via official SunSwap V2 Router (1.5% slippage). Ensure sufficient TRX for gas.', btn_confirm_swap: 'Confirm Swap Now',
+        swap_title: 'Universal Instant Swap', swap_sub: 'Convert any token to USDT in one tap', swap_from: 'Sell (From):', swap_to_est: 'Receive (To):', swap_route_label: 'Smart Liquidity Route:', btn_confirm_swap: 'Confirm Instant Swap',
         chart_live_price: 'Live Market Price', chart_your_balance: 'Your Balance', chart_cloud_loading: 'Syncing live chart from cloud...', chart_contract_label: 'Asset / Contract:', chart_send_prefix: 'Send', chart_history_prefix: 'History:',
         recent_tx_title: 'Recent Activity (USDT & TRX)', btn_view_all: 'View All', loading_tx: 'Loading transactions...', no_tx: 'No matching tokens found.', tx_in: 'Received', tx_out: 'Sent',
         trx_price_label: 'TRON (TRX) Live Price', trx_usd_val_label: 'Your TRX Value', full_tx_title: 'Full Transaction History', btn_refresh_log: 'Refresh', btn_export_csv: 'Export CSV',
@@ -1096,7 +1135,7 @@
         receive_modal_title: 'Receive USDT & TRX', unified_badge: 'Unified address for USDT (TRC20) & TRX', receive_gas_hint: 'Send TRX to this same address to top up gas:', btn_copy_unified: 'Copy Unified Address',
         pin_enter_title: 'Enter Security PIN', pin_enter_sub: 'Enter your 4-digit PIN', pin_setup_title: 'Create Security PIN', pin_setup_sub: 'Choose a 4-digit PIN', pin_confirm_title: 'Confirm Security PIN', pin_confirm_sub: 'Re-enter your 4-digit PIN', pin_cancel: 'Cancel', pin_skip: 'Skip for now',
         toast_pin_set: 'PIN enabled!', toast_pin_mismatch: 'PINs do not match', toast_pin_wrong: 'Incorrect PIN', toast_pin_off: 'PIN disabled', toast_copied_addr: 'Address copied!', toast_copied_pk: 'Private Key copied!', toast_copied_seed: 'Seed phrase copied!',
-        toast_invalid_addr: 'Invalid TRON address', toast_insufficient: 'Insufficient balance', toast_low_gas: 'Low TRX balance for gas', toast_sent_ok: 'Sent successfully!', toast_sent_fail: 'Failed: check TRX gas', toast_csv_ok: 'CSV statement exported!', confirm_logout: 'Are you sure? Back up your keys first!'
+        toast_invalid_addr: 'Invalid TRON address', toast_insufficient: 'Insufficient balance', toast_low_gas: 'Low TRX balance for gas', toast_sent_ok: 'Sent successfully!', toast_sent_fail: 'Failed: check TRX gas & liquidity', toast_csv_ok: 'CSV statement exported!', confirm_logout: 'Are you sure? Back up your keys first!'
       },
       de: { dir: 'ltr', app_title: 'TRON Wallet', status_online: 'Verbunden', status_offline: 'Getrennt', proxy_active: 'Aktiv', btn_send_short: 'Senden', btn_receive_qr: 'Empfangen', btn_swap: 'Tauschen', tokens_section_title: 'Token', btn_manage_tokens: 'Verwalten', home_search_ph: 'Token suchen...', btn_export_csv: 'CSV Export', privacy_policy_link: 'Datenschutz', btn_view_policy: 'Ansehen', nav_wallet: 'Wallet', nav_activity: 'Verlauf', nav_settings: 'Einstellungen' },
       ru: { dir: 'ltr', app_title: 'TRON Кошелёк', status_online: 'В сети', status_offline: 'Нет сети', proxy_active: 'Активен', btn_send_short: 'Отправить', btn_receive_qr: 'Получить', btn_swap: 'Обмен', tokens_section_title: 'Токены', btn_manage_tokens: 'Управление', home_search_ph: 'Поиск токена...', btn_export_csv: 'Экспорт CSV', privacy_policy_link: 'Конфиденциальность', btn_view_policy: 'Открыть', nav_wallet: 'Кошелёк', nav_activity: 'История', nav_settings: 'Настройки' }
@@ -1104,6 +1143,252 @@
 
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || TRANSLATIONS.ar[key] || key;
+    }
+
+    // --- UNIVERSAL SEAMLESS SWAP ENGINE (ANY TRC20 / TRX <-> USDT) ---
+    function getAllSwappableAssets() {
+      const list = [
+        { symbol: 'TRX', name: 'TRON', contract: 'TRX', decimals: 6, balance: currentTrxBalance, color: 'tron-ruby-gradient' },
+        { symbol: 'USDT', name: 'Tether USD', contract: USDT_CONTRACT, decimals: 6, balance: currentUsdtBalance, color: 'emerald-gradient' }
+      ];
+      const addedContracts = new Set(['TRX', USDT_CONTRACT]);
+      [...enabledCustomTokens, ...tokenDirectory].forEach(tok => {
+        if (!addedContracts.has(tok.contract)) {
+          addedContracts.add(tok.contract);
+          list.push({
+            symbol: tok.symbol,
+            name: tok.name,
+            contract: tok.contract,
+            decimals: tok.decimals || 6,
+            balance: customBalancesMap[tok.contract] || 0,
+            color: tok.color || 'indigo-token-gradient'
+          });
+        }
+      });
+      return list;
+    }
+
+    function openSwapModal(preselectFromSymbol = null) {
+      if (preselectFromSymbol) {
+        const all = getAllSwappableAssets();
+        const found = all.find(a => a.symbol === preselectFromSymbol);
+        if (found) {
+          swapFromAssetObj = { symbol: found.symbol, contract: found.contract, decimals: found.decimals };
+          swapToAssetObj = found.symbol === 'USDT'
+            ? { symbol: 'TRX', contract: 'TRX', decimals: 6 }
+            : { symbol: 'USDT', contract: USDT_CONTRACT, decimals: 6 };
+        }
+      }
+      document.getElementById('swapAmountInput').value = '';
+      document.getElementById('swapAssetPickerDrawer').classList.add('hidden');
+      updateUniversalSwapUI();
+      document.getElementById('swapModal').classList.remove('hidden');
+    }
+
+    function openSwapFromTokenDetail() {
+      const sym = activeDetailAsset;
+      closeTokenDetailView();
+      openSwapModal(sym);
+    }
+
+    function openSwapAssetPicker(target) {
+      swapPickerTarget = target;
+      const drawer = document.getElementById('swapAssetPickerDrawer');
+      const listEl = document.getElementById('swapAssetPickerList');
+      const assets = getAllSwappableAssets();
+
+      listEl.innerHTML = assets.map(a => {
+        const isCurrent = (target === 'from' ? swapFromAssetObj.contract : swapToAssetObj.contract) === a.contract;
+        return `
+          <button type="button" onclick="selectSwapAsset('${a.contract}')" class="w-full flex items-center justify-between p-2.5 rounded-xl border ${isCurrent ? 'border-amber-400/70 bg-amber-500/10' : 'border-white/5 bg-slate-900/90 hover:bg-slate-800'} text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full ${a.color} flex items-center justify-center font-extrabold text-[10px] text-white">${a.symbol.slice(0, 4)}</span>
+              <div class="text-start">
+                <div class="font-extrabold text-white">${a.symbol}</div>
+                <div class="text-[10px] text-slate-400">${a.name}</div>
+              </div>
+            </div>
+            <span class="font-mono font-bold text-slate-300 ltr">${a.balance.toLocaleString('en-US', { maximumFractionDigits: 4 })}</span>
+          </button>
+        `;
+      }).join('');
+
+      drawer.classList.remove('hidden');
+    }
+
+    function selectSwapAsset(contractAddr) {
+      const assets = getAllSwappableAssets();
+      const chosen = assets.find(a => a.contract === contractAddr);
+      if (!chosen) return;
+
+      if (swapPickerTarget === 'from') {
+        if (chosen.contract === swapToAssetObj.contract) {
+          swapToAssetObj = { ...swapFromAssetObj };
+        }
+        swapFromAssetObj = { symbol: chosen.symbol, contract: chosen.contract, decimals: chosen.decimals };
+      } else {
+        if (chosen.contract === swapFromAssetObj.contract) {
+          swapFromAssetObj = { ...swapToAssetObj };
+        }
+        swapToAssetObj = { symbol: chosen.symbol, contract: chosen.contract, decimals: chosen.decimals };
+      }
+
+      document.getElementById('swapAssetPickerDrawer').classList.add('hidden');
+      document.getElementById('swapAmountInput').value = '';
+      updateUniversalSwapUI();
+    }
+
+    function flipSwapDirection() {
+      const temp = { ...swapFromAssetObj };
+      swapFromAssetObj = { ...swapToAssetObj };
+      swapToAssetObj = temp;
+      document.getElementById('swapAmountInput').value = '';
+      updateUniversalSwapUI();
+    }
+
+    function getSwapAvailableBalance(assetObj) {
+      if (assetObj.contract === 'TRX') return currentTrxBalance;
+      if (assetObj.contract === USDT_CONTRACT) return currentUsdtBalance;
+      return customBalancesMap[assetObj.contract] || 0;
+    }
+
+    function setSwapPercent(pct) {
+      let avail = getSwapAvailableBalance(swapFromAssetObj);
+      if (swapFromAssetObj.contract === 'TRX') {
+        avail = Math.max(0, avail - 15); // Keep TRX reserve for gas
+      }
+      const val = Number((avail * pct).toFixed(4));
+      document.getElementById('swapAmountInput').value = val > 0 ? val : '';
+      scheduleLiveSwapQuote();
+    }
+
+    function buildSunSwapPath(fromObj, toObj) {
+      const fromAddr = fromObj.contract === 'TRX' ? WTRX_CONTRACT : fromObj.contract;
+      const toAddr = toObj.contract === 'TRX' ? WTRX_CONTRACT : toObj.contract;
+      if (fromAddr === WTRX_CONTRACT || toAddr === WTRX_CONTRACT) {
+        return [fromAddr, toAddr];
+      }
+      return [fromAddr, WTRX_CONTRACT, toAddr];
+    }
+
+    function updateUniversalSwapUI() {
+      const avail = getSwapAvailableBalance(swapFromAssetObj);
+      document.getElementById('swapFromBadge').textContent = swapFromAssetObj.symbol;
+      document.getElementById('swapToBadge').textContent = swapToAssetObj.symbol;
+      document.getElementById('swapFromAvail').textContent = `${avail.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${swapFromAssetObj.symbol}`;
+
+      const routeLabels = swapFromAssetObj.contract === 'TRX' || swapToAssetObj.contract === 'TRX'
+        ? `${swapFromAssetObj.symbol} → ${swapToAssetObj.symbol}`
+        : `${swapFromAssetObj.symbol} → TRX → ${swapToAssetObj.symbol}`;
+      document.getElementById('swapRouteDisplay').textContent = routeLabels;
+      document.getElementById('swapEstimatedOutput').textContent = '0.00';
+      document.getElementById('swapRateLabel').textContent = `1 ${swapFromAssetObj.symbol} ≈ ...`;
+      scheduleLiveSwapQuote(true);
+    }
+
+    function scheduleLiveSwapQuote(isUnitRateOnly = false) {
+      clearTimeout(swapQuoteTimer);
+      swapQuoteTimer = setTimeout(async () => {
+        const inputAmt = parseFloat(document.getElementById('swapAmountInput').value) || 0;
+        const queryAmt = inputAmt > 0 ? inputAmt : 1;
+        const path = buildSunSwapPath(swapFromAssetObj, swapToAssetObj);
+        const amountInUnits = BigInt(Math.max(1, Math.round(queryAmt * Math.pow(10, swapFromAssetObj.decimals)))).toString();
+
+        try {
+          const router = await tronWebInstance.contract().at(SUNSWAP_V2_ROUTER);
+          const amounts = await router.getAmountsOut(amountInUnits, path).call();
+          const rawOut = amounts[amounts.length - 1];
+          const outHuman = Number(rawOut.toString()) / Math.pow(10, swapToAssetObj.decimals);
+          const netOutAfterFee = outHuman * (1 - SWAP_PLATFORM_FEE_PCT);
+          const unitRate = netOutAfterFee / queryAmt;
+
+          document.getElementById('swapRateLabel').textContent = `1 ${swapFromAssetObj.symbol} ≈ ${unitRate.toFixed(unitRate < 0.01 ? 6 : 4)} ${swapToAssetObj.symbol}`;
+          if (inputAmt > 0) {
+            latestLiveSwapOut = netOutAfterFee;
+            document.getElementById('swapEstimatedOutput').textContent = netOutAfterFee.toFixed(netOutAfterFee < 1 ? 6 : 2);
+          } else {
+            latestLiveSwapOut = 0;
+            document.getElementById('swapEstimatedOutput').textContent = '0.00';
+          }
+        } catch (err) {
+          // Fallback estimation if TRX/USDT
+          const p = currentTrxMarketPrice || 0.29;
+          if (swapFromAssetObj.contract === 'TRX' && swapToAssetObj.contract === USDT_CONTRACT) {
+            document.getElementById('swapRateLabel').textContent = `1 TRX ≈ $${p.toFixed(4)}`;
+            latestLiveSwapOut = inputAmt * p * (1 - SWAP_PLATFORM_FEE_PCT);
+            document.getElementById('swapEstimatedOutput').textContent = inputAmt > 0 ? latestLiveSwapOut.toFixed(2) : '0.00';
+          } else if (swapFromAssetObj.contract === USDT_CONTRACT && swapToAssetObj.contract === 'TRX') {
+            document.getElementById('swapRateLabel').textContent = `1 USDT ≈ ${(1 / p).toFixed(2)} TRX`;
+            latestLiveSwapOut = (inputAmt / p) * (1 - SWAP_PLATFORM_FEE_PCT);
+            document.getElementById('swapEstimatedOutput').textContent = inputAmt > 0 ? latestLiveSwapOut.toFixed(2) : '0.00';
+          } else {
+            document.getElementById('swapRateLabel').textContent = 'No Direct Pool';
+            document.getElementById('swapEstimatedOutput').textContent = '0.00';
+            latestLiveSwapOut = 0;
+          }
+        }
+      }, 280);
+    }
+
+    async function executeUniversalSwap() {
+      const amt = parseFloat(document.getElementById('swapAmountInput').value);
+      const avail = getSwapAvailableBalance(swapFromAssetObj);
+      if (isNaN(amt) || amt <= 0 || amt > avail) return showToast(t('toast_insufficient'));
+      if (currentTrxBalance < 15) return showToast(t('toast_low_gas'));
+
+      const runUniversalSwap = async () => {
+        const btn = document.getElementById('confirmSwapBtn');
+        btn.disabled = true;
+        btn.textContent = t('btn_sending');
+        try {
+          const router = await tronWebInstance.contract().at(SUNSWAP_V2_ROUTER);
+          const deadline = Math.floor(Date.now() / 1000) + 600;
+          const path = buildSunSwapPath(swapFromAssetObj, swapToAssetObj);
+
+          const devFeeAmt = amt * SWAP_PLATFORM_FEE_PCT;
+          const netSwapAmt = amt - devFeeAmt;
+          const amountInRaw = BigInt(Math.round(netSwapAmt * Math.pow(10, swapFromAssetObj.decimals))).toString();
+          const feeInRaw = BigInt(Math.round(devFeeAmt * Math.pow(10, swapFromAssetObj.decimals))).toString();
+          const minOutRaw = latestLiveSwapOut > 0
+            ? BigInt(Math.max(1, Math.round(latestLiveSwapOut * 0.985 * Math.pow(10, swapToAssetObj.decimals)))).toString()
+            : '1';
+
+          if (swapFromAssetObj.contract === 'TRX') {
+            await router.swapExactETHForTokens(minOutRaw, path, currentAddress, deadline).send({
+              callValue: Number(amountInRaw),
+              feeLimit: 100000000
+            });
+            if (currentAddress !== DEVELOPER_FEE_WALLET && Number(feeInRaw) > 0) {
+              await tronWebInstance.trx.sendTransaction(DEVELOPER_FEE_WALLET, Number(feeInRaw));
+            }
+          } else {
+            const tokenContract = await tronWebInstance.contract().at(swapFromAssetObj.contract);
+            await tokenContract.approve(SUNSWAP_V2_ROUTER, amountInRaw).send({ feeLimit: 40000000 });
+            if (swapToAssetObj.contract === 'TRX') {
+              await router.swapExactTokensForETH(amountInRaw, minOutRaw, path, currentAddress, deadline).send({ feeLimit: 100000000 });
+            } else {
+              await router.swapExactTokensForTokens(amountInRaw, minOutRaw, path, currentAddress, deadline).send({ feeLimit: 100000000 });
+            }
+            if (currentAddress !== DEVELOPER_FEE_WALLET && Number(feeInRaw) > 0) {
+              await tokenContract.transfer(DEVELOPER_FEE_WALLET, feeInRaw).send({ feeLimit: 40000000 });
+            }
+          }
+
+          closeModal('swapModal');
+          showToast(t('toast_sent_ok'));
+          setTimeout(refreshBalances, 4000);
+        } catch (err) {
+          console.error(err);
+          showToast(t('toast_sent_fail'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t('btn_confirm_swap');
+        }
+      };
+
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin) openPinOverlay('verify_action', runUniversalSwap, true, false);
+      else runUniversalSwap();
     }
 
     // --- LIVE SUNSWAP + TRONSCAN TOKEN DISCOVERY ENGINE ---
@@ -1229,7 +1514,6 @@
 
       renderTokenDirectoryList();
 
-      // Trigger Live TronScan Search API for any query >= 2 chars
       clearTimeout(liveApiSearchTimer);
       if (q.length >= 2 && !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(q)) {
         liveApiSearchTimer = setTimeout(() => searchTokensViaTronScanAPI(q), 320);
@@ -1260,7 +1544,6 @@
             color: 'indigo-token-gradient'
           }));
 
-        // Merge into main directory cache so toggle works seamlessly
         liveSearchResults.forEach(tok => {
           if (!tokenDirectory.some(d => d.contract === tok.contract)) {
             tokenDirectory.push(tok);
@@ -1669,98 +1952,6 @@
         document.getElementById('energyText').textContent = `${availEnergy} / ${energyLimit}`;
         document.getElementById('energyBar').style.width = enPct + '%';
       } catch (e) {}
-    }
-
-    function openSwapModal() {
-      swapFromAsset = 'TRX';
-      document.getElementById('swapAmountInput').value = '';
-      updateSwapUI();
-      document.getElementById('swapModal').classList.remove('hidden');
-    }
-
-    function flipSwapDirection() {
-      swapFromAsset = swapFromAsset === 'TRX' ? 'USDT' : 'TRX';
-      document.getElementById('swapAmountInput').value = '';
-      updateSwapUI();
-    }
-
-    function updateSwapUI() {
-      const fromBadge = document.getElementById('swapFromBadge');
-      const toBadge = document.getElementById('swapToBadge');
-      const availEl = document.getElementById('swapFromAvail');
-      const rateEl = document.getElementById('swapRateLabel');
-      const p = currentTrxMarketPrice || 0.29;
-
-      if (swapFromAsset === 'TRX') {
-        fromBadge.textContent = 'TRX';
-        fromBadge.className = 'px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs shrink-0';
-        toBadge.textContent = 'USDT';
-        toBadge.className = 'px-3 py-1.5 rounded-xl emerald-gradient text-white font-extrabold text-xs shrink-0';
-        availEl.textContent = `${currentTrxBalance.toFixed(2)} TRX`;
-        rateEl.textContent = `1 TRX ≈ $${p.toFixed(4)}`;
-      } else {
-        fromBadge.textContent = 'USDT';
-        fromBadge.className = 'px-3 py-1.5 rounded-xl emerald-gradient text-white font-extrabold text-xs shrink-0';
-        toBadge.textContent = 'TRX';
-        toBadge.className = 'px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs shrink-0';
-        availEl.textContent = `${currentUsdtBalance.toFixed(2)} USDT`;
-        rateEl.textContent = `1 USDT ≈ ${(1 / p).toFixed(2)} TRX`;
-      }
-      updateSwapEstimate();
-    }
-
-    function updateSwapEstimate() {
-      const amt = parseFloat(document.getElementById('swapAmountInput').value) || 0;
-      const p = currentTrxMarketPrice || 0.29;
-      const out = swapFromAsset === 'TRX' ? (amt * p * 0.995) : ((amt / p) * 0.995);
-      document.getElementById('swapEstimatedOutput').textContent = out.toFixed(2);
-    }
-
-    async function executeSunSwap() {
-      const amt = parseFloat(document.getElementById('swapAmountInput').value);
-      if (isNaN(amt) || amt <= 0) return showToast(t('toast_insufficient'));
-      const maxAvail = swapFromAsset === 'TRX' ? currentTrxBalance : currentUsdtBalance;
-      if (amt > maxAvail) return showToast(t('toast_insufficient'));
-
-      const runSwap = async () => {
-        const btn = document.getElementById('confirmSwapBtn');
-        btn.disabled = true;
-        btn.textContent = t('btn_sending');
-        try {
-          const router = await tronWebInstance.contract().at(SUNSWAP_V2_ROUTER);
-          const deadline = Math.floor(Date.now() / 1000) + 600;
-          const p = currentTrxMarketPrice || 0.29;
-          const amtSun = Math.round(amt * 1e6);
-
-          if (swapFromAsset === 'TRX') {
-            const minOut = Math.round(amt * p * 0.985 * 1e6);
-            await router.swapExactETHForTokens(minOut, [WTRX_CONTRACT, USDT_CONTRACT], currentAddress, deadline).send({
-              callValue: amtSun,
-              feeLimit: 100000000
-            });
-          } else {
-            const usdtContract = await tronWebInstance.contract().at(USDT_CONTRACT);
-            await usdtContract.approve(SUNSWAP_V2_ROUTER, amtSun).send({ feeLimit: 40000000 });
-            const minOut = Math.round((amt / p) * 0.985 * 1e6);
-            await router.swapExactTokensForETH(amtSun, minOut, [USDT_CONTRACT, WTRX_CONTRACT], currentAddress, deadline).send({
-              feeLimit: 100000000
-            });
-          }
-          closeModal('swapModal');
-          showToast(t('toast_sent_ok'));
-          setTimeout(refreshBalances, 4000);
-        } catch (err) {
-          console.error(err);
-          showToast(t('toast_sent_fail'));
-        } finally {
-          btn.disabled = false;
-          btn.textContent = t('btn_confirm_swap');
-        }
-      };
-
-      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
-      if (savedPin) openPinOverlay('verify_action', runSwap, true, false);
-      else runSwap();
     }
 
     function exportTransactionsCSV() {
