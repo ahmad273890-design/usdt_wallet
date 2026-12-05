@@ -40,6 +40,7 @@
     .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
     .emerald-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
     .tron-ruby-gradient { background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%); }
+    .indigo-token-gradient { background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); }
     .nav-glass {
       background: rgba(13, 19, 33, 0.92);
       backdrop-filter: blur(24px);
@@ -95,6 +96,48 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-md mx-auto relative pb-28">
+
+  <!-- TOKEN DISCOVERY & BINANCE-STYLE SEARCH MODAL -->
+  <div id="tokenSearchModal" onclick="if(event.target===this) closeModal('tokenSearchModal')" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
+    <div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[86vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 data-i18n="token_mgr_title" class="text-base font-extrabold text-white">إدارة والبحث عن العملات</h3>
+          <p data-i18n="token_mgr_sub" class="text-[11px] text-amber-300/80 font-semibold">ابحث بالاسم أو الصق عنوان عقد TRC20</p>
+        </div>
+        <button onclick="closeModal('tokenSearchModal')" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <!-- Binance-Style Search Input -->
+      <div class="relative">
+        <input id="modalTokenSearchInput" oninput="filterTokenDirectory()" type="text" data-i18n-placeholder="token_search_ph" placeholder="ابحث (USDD, BTT, SUN...) أو الصق عقد T..." class="w-full px-10 py-3 rounded-2xl bg-slate-950/90 border border-amber-500/35 text-xs font-semibold text-white focus:outline-none focus:border-amber-400 shadow-inner" />
+        <svg class="w-4 h-4 text-amber-400 absolute top-3.5 rtl:right-3.5 ltr:left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+        <button id="clearSearchBtn" onclick="clearTokenSearchInput()" class="hidden absolute top-3 rtl:left-3 ltr:right-3 text-slate-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
+      </div>
+
+      <!-- Auto Contract Import Card (appears when user pastes a T... contract) -->
+      <div id="customContractCard" class="hidden bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider" data-i18n="contract_detected">تم اكتشاف عقد ذكي TRC20</span>
+            <div id="detectedTokenTitle" class="text-sm font-extrabold text-white mt-0.5">جاري قراءة بيانات العقد...</div>
+            <div id="detectedTokenMeta" class="text-[10px] font-mono text-slate-400 ltr">T...</div>
+          </div>
+          <button id="importDetectedTokenBtn" onclick="confirmImportDetectedToken()" data-i18n="btn_add_token" class="px-3.5 py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs shadow-lg shrink-0">+ إضافة</button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 text-[11px] font-extrabold overflow-x-auto pb-0.5">
+        <button onclick="setDirectoryFilter('all')" id="dirFilter-all" class="px-3 py-1 rounded-full gold-gradient text-slate-950 shrink-0" data-i18n="filter_all">الكل</button>
+        <button onclick="setDirectoryFilter('featured')" id="dirFilter-featured" class="px-3 py-1 rounded-full bg-white/5 text-amber-300 border border-amber-500/20 shrink-0" data-i18n="filter_featured">★ المميزة</button>
+        <button onclick="setDirectoryFilter('enabled')" id="dirFilter-enabled" class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 shrink-0" data-i18n="filter_enabled">المفعّلة في محفظتي</button>
+      </div>
+
+      <!-- Token Directory List -->
+      <div id="tokenDirectoryList" class="space-y-2.5 overflow-y-auto flex-1 pr-0.5"></div>
+    </div>
+  </div>
 
   <!-- LUXURY 3D LANGUAGE SELECTOR MODAL -->
   <div id="languageModal" onclick="if(event.target===this) closeLanguageModal()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
@@ -437,17 +480,28 @@
           </button>
         </section>
 
-        <!-- TOKENS / ASSETS LIST -->
+        <!-- TOKENS / ASSETS LIST WITH BINANCE-STYLE QUICK SEARCH -->
         <section class="space-y-2.5">
           <div class="flex items-center justify-between px-0.5">
             <h3 data-i18n="tokens_section_title" class="text-sm font-extrabold text-slate-200 flex items-center gap-1.5">
               <span>الرموز المميزة</span>
               <span class="text-amber-400 text-xs">›</span>
             </h3>
-            <span class="text-[10px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">TRC20 Network</span>
+            <button onclick="openTokenSearchModal()" class="px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[10px] font-extrabold text-amber-300 flex items-center gap-1 active:scale-95 transition">
+              <span>+</span>
+              <span data-i18n="btn_manage_tokens">إدارة العملات</span>
+            </button>
           </div>
 
-          <div onclick="openTokenDetailView('USDT')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+          <!-- Inline Binance-Style Quick Search Bar -->
+          <div class="relative">
+            <input id="homeTokenSearchInput" oninput="handleHomeQuickSearch(this.value)" type="text" data-i18n-placeholder="home_search_ph" placeholder="بحث سريع عن عملة أو عقد ذكي..." class="w-full px-9 py-2.5 rounded-2xl bg-slate-900/90 border border-white/10 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/70 transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute top-2.5 rtl:right-3 ltr:left-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <button onclick="openTokenSearchModal()" class="absolute top-1.5 rtl:left-2 ltr:right-2 px-2 py-1 rounded-lg bg-white/5 text-[10px] font-bold text-amber-400 hover:bg-white/10" data-i18n="btn_explore_all">استكشاف</button>
+          </div>
+
+          <!-- Core Asset 1: USDT -->
+          <div id="assetCard-USDT" onclick="openTokenDetailView('USDT')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xl text-white shadow-lg shadow-emerald-500/25 border border-white/20 shrink-0">₮</div>
               <div>
@@ -466,7 +520,8 @@
             </div>
           </div>
 
-          <div onclick="openTokenDetailView('TRX')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+          <!-- Core Asset 2: TRX -->
+          <div id="assetCard-TRX" onclick="openTokenDetailView('TRX')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-full tron-ruby-gradient flex items-center justify-center shadow-lg shadow-red-500/25 border border-white/20 shrink-0">
                 <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
@@ -490,6 +545,9 @@
               <div id="tokenRowTrxChange" class="text-[11px] font-bold text-emerald-400">+0.00%</div>
             </div>
           </div>
+
+          <!-- Dynamic Enabled Custom / Featured TRC20 Tokens -->
+          <div id="customTokensHomeList" class="space-y-2.5"></div>
         </section>
 
         <!-- Recent Transactions Preview -->
@@ -610,7 +668,7 @@
           <h4 data-i18n="info_title" class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
           <div class="flex justify-between py-2 border-b border-white/5">
             <span data-i18n="supported_assets" class="text-slate-400">العملات المدعومة</span>
-            <span class="font-bold text-emerald-400">USDT (TRC20) & TRX</span>
+            <span class="font-bold text-emerald-400">USDT, TRX & All TRC20</span>
           </div>
           <div class="flex justify-between py-2 border-b border-white/5">
             <span data-i18n="proxy_status" class="text-slate-400">حالة الخادم الوسيط</span>
@@ -628,7 +686,7 @@
           </a>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
-            <span class="font-mono text-slate-300">v3.0.2 ProSuite</span>
+            <span class="font-mono text-slate-300">v3.1.0 ProSearch</span>
           </div>
         </div>
 
@@ -763,7 +821,7 @@
         <button onclick="closeModal('sendModal')" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-white/10">
+      <div id="sendAssetSelectorRow" class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-white/10">
         <button id="assetBtnUSDT" onclick="selectSendAsset('USDT')" class="py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition">USDT (TRC20)</button>
         <button id="assetBtnTRX" onclick="selectSendAsset('TRX')" class="py-2 rounded-xl text-slate-400 font-bold text-xs transition">TRX (TRON)</button>
       </div>
@@ -899,10 +957,28 @@
     const LANG_STORAGE_KEY = 'trc20_wallet_lang_v1';
     const CONTACTS_STORAGE_KEY = 'trc20_wallet_contacts_v1';
     const PRIVACY_MODE_KEY = 'trc20_privacy_mode_v3';
+    const CUSTOM_TOKENS_KEY = 'trc20_custom_tokens_v1';
 
     let DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
     let feeConfig = { feePercent: 0.005, minFee: 0.50, maxFee: 25.00 };
     const FEE_TRX = 1.00;
+
+    // Built-in + Cloud Featured TRC20 Token Directory
+    const DEFAULT_TRC20_DIRECTORY = [
+      { symbol: 'USDD', name: 'Decentralized USD', contract: 'TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn', decimals: 18, featured: true, price: 1.00, color: 'emerald-gradient' },
+      { symbol: 'BTT', name: 'BitTorrent', contract: 'TAFjULxiVgT4qWk6UZwjqwZXTSaGaqnVp4', decimals: 18, featured: true, price: 0.0000012, color: 'gold-gradient' },
+      { symbol: 'SUN', name: 'SUN Token', contract: 'TSSMHYeV2uE9qYH95DqyoCuNCzEL1NvU3S', decimals: 18, featured: true, price: 0.024, color: 'tron-ruby-gradient' },
+      { symbol: 'JST', name: 'JUST Governance', contract: 'TCFLL5dx5ZJdKnWuesXxi1VPwjLVmWZZy9', decimals: 18, featured: false, price: 0.036, color: 'indigo-token-gradient' },
+      { symbol: 'WIN', name: 'WINkLink', contract: 'TLa2f6VPqDgRE67v1736s7bJ8Ray5wYjU7', decimals: 6, featured: false, price: 0.00011, color: 'gold-gradient' },
+      { symbol: 'NFT', name: 'APENFT', contract: 'TFczxzPhnThNSqr5by8tvxsdCFRRz6cPNq', decimals: 6, featured: false, price: 0.0000005, color: 'indigo-token-gradient' }
+    ];
+
+    let tokenDirectory = [...DEFAULT_TRC20_DIRECTORY];
+    let enabledCustomTokens = [];
+    let customBalancesMap = {};
+    let directoryFilterMode = 'all';
+    let detectedContractCandidate = null;
+    let contractLookupTimer = null;
 
     let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'ar';
     let isPrivacyHidden = localStorage.getItem(PRIVACY_MODE_KEY) === '1';
@@ -954,6 +1030,9 @@
     const TRANSLATIONS = {
       ar: {
         dir: 'rtl', lang_modal_title: 'اختر لغة الواجهة', lang_modal_sub: 'تتغير اللغة والاتجاه فوراً بدقة عالية', lang_active_badge: 'مفعّلة ✓', lang_select_badge: 'اختيار',
+        token_mgr_title: 'إدارة والبحث عن العملات', token_mgr_sub: 'ابحث بالاسم أو الصق عنوان عقد TRC20', token_search_ph: 'ابحث (USDD, BTT, SUN...) أو الصق عقد T...',
+        contract_detected: 'تم اكتشاف عقد ذكي TRC20', btn_add_token: '+ إضافة', filter_all: 'الكل', filter_featured: '★ المميزة', filter_enabled: 'المفعّلة في محفظتي',
+        btn_manage_tokens: 'إدارة العملات', home_search_ph: 'بحث سريع عن عملة أو عقد ذكي...', btn_explore_all: 'استكشاف', toast_token_added: 'تمت إضافة العملة إلى محفظتك!', toast_token_removed: 'تم إخفاء العملة',
         app_title: 'محفظة TRON', status_online: 'متصل', status_offline: 'غير متصل', proxy_active: 'نشط ومشفر',
         welcome_title: 'مرحباً بك في محفظة TRC20', welcome_desc: 'أنشئ محفظة جديدة بعبارة استرداد (12 كلمة) أو استورد محفظتك الحالية.',
         btn_create_wallet: '+ إنشاء محفظة جديدة (12 كلمة)', btn_import_wallet: 'استيراد (12 كلمة أو المفتاح الخاص)', label_enter_pk: 'أدخل 12 كلمة (Seed Phrase) أو المفتاح الخاص:', btn_confirm_import: 'تأكيد الاستيراد',
@@ -980,6 +1059,9 @@
       },
       en: {
         dir: 'ltr', lang_modal_title: 'Select App Language', lang_modal_sub: 'Instant interface & layout switch', lang_active_badge: 'Active ✓', lang_select_badge: 'Select',
+        token_mgr_title: 'Manage & Search Tokens', token_mgr_sub: 'Search by name or paste TRC20 contract', token_search_ph: 'Search (USDD, BTT, SUN...) or paste T... contract',
+        contract_detected: 'TRC20 Smart Contract Detected', btn_add_token: '+ Add', filter_all: 'All', filter_featured: '★ Featured', filter_enabled: 'Enabled',
+        btn_manage_tokens: 'Manage Tokens', home_search_ph: 'Quick search token or contract...', btn_explore_all: 'Explore', toast_token_added: 'Token added to wallet!', toast_token_removed: 'Token hidden',
         app_title: 'TRON Wallet', status_online: 'Online', status_offline: 'Offline', proxy_active: 'Active & Encrypted',
         welcome_title: 'Welcome to TRC20 Wallet', welcome_desc: 'Create a new 12-word self-custody wallet or import via Seed Phrase / Private Key.',
         btn_create_wallet: '+ Create New Wallet (12-Word)', btn_import_wallet: 'Import (12-Word or Private Key)', label_enter_pk: 'Enter 12-Word Seed Phrase or 64-char Private Key:', btn_confirm_import: 'Confirm Import',
@@ -1004,14 +1086,302 @@
         toast_pin_set: 'PIN enabled!', toast_pin_mismatch: 'PINs do not match', toast_pin_wrong: 'Incorrect PIN', toast_pin_off: 'PIN disabled', toast_copied_addr: 'Address copied!', toast_copied_pk: 'Private Key copied!', toast_copied_seed: 'Seed phrase copied!',
         toast_invalid_addr: 'Invalid TRON address', toast_insufficient: 'Insufficient balance', toast_low_gas: 'Low TRX balance for gas', toast_sent_ok: 'Sent successfully!', toast_sent_fail: 'Failed: check TRX gas', toast_csv_ok: 'CSV statement exported!', confirm_logout: 'Are you sure? Back up your keys first!'
       },
-      de: { dir: 'ltr', app_title: 'TRON Wallet', status_online: 'Verbunden', status_offline: 'Getrennt', proxy_active: 'Aktiv', btn_send_short: 'Senden', btn_receive_qr: 'Empfangen', btn_swap: 'Tauschen', tokens_section_title: 'Token', btn_export_csv: 'CSV Export', privacy_policy_link: 'Datenschutz', btn_view_policy: 'Ansehen', nav_wallet: 'Wallet', nav_activity: 'Verlauf', nav_settings: 'Einstellungen' },
-      ru: { dir: 'ltr', app_title: 'TRON Кошелёк', status_online: 'В сети', status_offline: 'Нет сети', proxy_active: 'Активен', btn_send_short: 'Отправить', btn_receive_qr: 'Получить', btn_swap: 'Обмен', tokens_section_title: 'Токены', btn_export_csv: 'Экспорт CSV', privacy_policy_link: 'Конфиденциальность', btn_view_policy: 'Открыть', nav_wallet: 'Кошелёк', nav_activity: 'История', nav_settings: 'Настройки' }
+      de: { dir: 'ltr', app_title: 'TRON Wallet', status_online: 'Verbunden', status_offline: 'Getrennt', proxy_active: 'Aktiv', btn_send_short: 'Senden', btn_receive_qr: 'Empfangen', btn_swap: 'Tauschen', tokens_section_title: 'Token', btn_manage_tokens: 'Verwalten', home_search_ph: 'Token suchen...', btn_export_csv: 'CSV Export', privacy_policy_link: 'Datenschutz', btn_view_policy: 'Ansehen', nav_wallet: 'Wallet', nav_activity: 'Verlauf', nav_settings: 'Einstellungen' },
+      ru: { dir: 'ltr', app_title: 'TRON Кошелёк', status_online: 'В сети', status_offline: 'Нет сети', proxy_active: 'Активен', btn_send_short: 'Отправить', btn_receive_qr: 'Получить', btn_swap: 'Обмен', tokens_section_title: 'Токены', btn_manage_tokens: 'Управление', home_search_ph: 'Поиск токена...', btn_export_csv: 'Экспорт CSV', privacy_policy_link: 'Конфиденциальность', btn_view_policy: 'Открыть', nav_wallet: 'Кошелёк', nav_activity: 'История', nav_settings: 'Настройки' }
     };
 
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || TRANSLATIONS.ar[key] || key;
     }
 
+    // --- TOKEN DISCOVERY & BINANCE-STYLE SEARCH ENGINE ---
+    function loadCustomTokensFromStorage() {
+      try {
+        enabledCustomTokens = JSON.parse(localStorage.getItem(CUSTOM_TOKENS_KEY) || '[]');
+      } catch (e) { enabledCustomTokens = []; }
+      enabledCustomTokens.forEach(tok => {
+        if (!tokenDirectory.some(d => d.contract === tok.contract)) {
+          tokenDirectory.unshift({ ...tok, featured: false, price: 0, color: 'indigo-token-gradient' });
+        }
+      });
+    }
+
+    function saveCustomTokensToStorage() {
+      localStorage.setItem(CUSTOM_TOKENS_KEY, JSON.stringify(enabledCustomTokens));
+    }
+
+    async function fetchCloudFeaturedTokens() {
+      try {
+        const res = await fetch(`${WORKER_URL}/api/featured-tokens`);
+        if (!res.ok) return;
+        const list = await res.json();
+        if (Array.isArray(list)) {
+          list.forEach(item => {
+            if (item.contract && item.symbol) {
+              const existingIdx = tokenDirectory.findIndex(d => d.contract === item.contract);
+              const normalized = {
+                symbol: item.symbol,
+                name: item.name || item.symbol,
+                contract: item.contract,
+                decimals: item.decimals || 6,
+                featured: item.featured !== false,
+                price: item.price || 0,
+                color: 'gold-gradient'
+              };
+              if (existingIdx >= 0) tokenDirectory[existingIdx] = { ...tokenDirectory[existingIdx], ...normalized };
+              else tokenDirectory.unshift(normalized);
+            }
+          });
+          renderTokenDirectoryList();
+        }
+      } catch (e) {}
+    }
+
+    function openTokenSearchModal(initialQuery = '') {
+      const inp = document.getElementById('modalTokenSearchInput');
+      inp.value = initialQuery;
+      document.getElementById('customContractCard').classList.add('hidden');
+      detectedContractCandidate = null;
+      filterTokenDirectory();
+      document.getElementById('tokenSearchModal').classList.remove('hidden');
+      setTimeout(() => inp.focus(), 120);
+    }
+
+    function clearTokenSearchInput() {
+      document.getElementById('modalTokenSearchInput').value = '';
+      document.getElementById('customContractCard').classList.add('hidden');
+      detectedContractCandidate = null;
+      filterTokenDirectory();
+    }
+
+    function setDirectoryFilter(mode) {
+      directoryFilterMode = mode;
+      ['all', 'featured', 'enabled'].forEach(m => {
+        const btn = document.getElementById('dirFilter-' + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-3 py-1 rounded-full gold-gradient text-slate-950 shrink-0'
+          : 'px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 shrink-0';
+      });
+      renderTokenDirectoryList();
+    }
+
+    function filterTokenDirectory() {
+      const q = document.getElementById('modalTokenSearchInput').value.trim();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+
+      // Check if user pasted a valid TRON Contract Address (T + 33 chars)
+      if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(q) && q !== USDT_CONTRACT) {
+        const alreadyKnown = tokenDirectory.find(d => d.contract === q);
+        if (!alreadyKnown) {
+          lookupSmartContractOnChain(q);
+        } else {
+          document.getElementById('customContractCard').classList.add('hidden');
+        }
+      } else {
+        document.getElementById('customContractCard').classList.add('hidden');
+      }
+      renderTokenDirectoryList();
+    }
+
+    async function lookupSmartContractOnChain(contractAddr) {
+      const card = document.getElementById('customContractCard');
+      const titleEl = document.getElementById('detectedTokenTitle');
+      const metaEl = document.getElementById('detectedTokenMeta');
+      const addBtn = document.getElementById('importDetectedTokenBtn');
+
+      card.classList.remove('hidden');
+      titleEl.textContent = t('gas_checking');
+      metaEl.textContent = contractAddr.slice(0, 10) + '...' + contractAddr.slice(-8);
+      addBtn.disabled = true;
+
+      clearTimeout(contractLookupTimer);
+      contractLookupTimer = setTimeout(async () => {
+        try {
+          if (!tronWebInstance) return;
+          const c = await tronWebInstance.contract().at(contractAddr);
+          const [nameRaw, symRaw, decRaw] = await Promise.all([
+            c.name().call(),
+            c.symbol().call(),
+            c.decimals().call()
+          ]);
+          const name = String(nameRaw || 'Custom TRC20');
+          const symbol = String(symRaw || 'TRC20');
+          const decimals = Number(decRaw || 6);
+
+          detectedContractCandidate = { symbol, name, contract: contractAddr, decimals, featured: false, price: 0, color: 'indigo-token-gradient' };
+          titleEl.textContent = `${name} (${symbol})`;
+          metaEl.textContent = `Decimals: ${decimals} • ${contractAddr.slice(0, 8)}...${contractAddr.slice(-6)}`;
+          addBtn.disabled = false;
+        } catch (err) {
+          titleEl.textContent = t('toast_invalid_addr');
+          addBtn.disabled = true;
+        }
+      }, 300);
+    }
+
+    function confirmImportDetectedToken() {
+      if (!detectedContractCandidate) return;
+      const tok = detectedContractCandidate;
+      if (!tokenDirectory.some(d => d.contract === tok.contract)) {
+        tokenDirectory.unshift(tok);
+      }
+      if (!enabledCustomTokens.some(e => e.contract === tok.contract)) {
+        enabledCustomTokens.push(tok);
+        saveCustomTokensToStorage();
+      }
+      document.getElementById('customContractCard').classList.add('hidden');
+      detectedContractCandidate = null;
+      renderTokenDirectoryList();
+      renderCustomTokensHomeList();
+      refreshCustomTokenBalances();
+      showToast(t('toast_token_added'));
+    }
+
+    function toggleCustomToken(contractAddr) {
+      const tok = tokenDirectory.find(d => d.contract === contractAddr);
+      if (!tok) return;
+      const idx = enabledCustomTokens.findIndex(e => e.contract === contractAddr);
+      if (idx >= 0) {
+        enabledCustomTokens.splice(idx, 1);
+        showToast(t('toast_token_removed'));
+      } else {
+        enabledCustomTokens.push(tok);
+        showToast(t('toast_token_added'));
+        refreshCustomTokenBalances();
+      }
+      saveCustomTokensToStorage();
+      renderTokenDirectoryList();
+      renderCustomTokensHomeList();
+    }
+
+    function renderTokenDirectoryList() {
+      const container = document.getElementById('tokenDirectoryList');
+      const q = (document.getElementById('modalTokenSearchInput').value || '').trim().toLowerCase();
+
+      let list = tokenDirectory.filter(item => {
+        if (directoryFilterMode === 'featured' && !item.featured) return false;
+        if (directoryFilterMode === 'enabled' && !enabledCustomTokens.some(e => e.contract === item.contract)) return false;
+        if (!q) return true;
+        return item.symbol.toLowerCase().includes(q) || item.name.toLowerCase().includes(q) || item.contract.toLowerCase().includes(q);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">${t('no_tx')}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(tok => {
+        const isEnabled = enabledCustomTokens.some(e => e.contract === tok.contract);
+        const shortC = tok.contract.slice(0, 6) + '...' + tok.contract.slice(-5);
+        return `
+          <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 overflow-hidden">
+              <div class="w-10 h-10 rounded-full ${tok.color || 'indigo-token-gradient'} flex items-center justify-center font-extrabold text-xs text-white shrink-0 border border-white/15">
+                ${tok.symbol.slice(0, 4)}
+              </div>
+              <div class="overflow-hidden">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-white truncate">${tok.name}</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white/10 text-slate-300">${tok.symbol}</span>
+                  ${tok.featured ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">★</span>' : ''}
+                </div>
+                <div class="text-[10px] font-mono text-slate-400 ltr truncate">${shortC}</div>
+              </div>
+            </div>
+            <button onclick="toggleCustomToken('${tok.contract}')" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${isEnabled ? 'emerald-gradient' : 'bg-slate-800 border border-white/10'}">
+              <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${isEnabled ? 'rtl:-translate-x-5 ltr:translate-x-5' : 'translate-x-0'}"></div>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleHomeQuickSearch(val) {
+      const q = val.trim().toLowerCase();
+      // If user pastes a contract address directly in home search bar, open full discovery modal
+      if (/^t[1-9a-hj-np-za-km-z]{20,}$/.test(q)) {
+        openTokenSearchModal(val.trim());
+        document.getElementById('homeTokenSearchInput').value = '';
+        handleHomeQuickSearch('');
+        return;
+      }
+      const usdtCard = document.getElementById('assetCard-USDT');
+      const trxCard = document.getElementById('assetCard-TRX');
+      if (usdtCard) usdtCard.classList.toggle('hidden', q && !'tether usdt trc20'.includes(q));
+      if (trxCard) trxCard.classList.toggle('hidden', q && !'tron trx'.includes(q));
+      renderCustomTokensHomeList(q);
+    }
+
+    function renderCustomTokensHomeList(filterQ = '') {
+      const container = document.getElementById('customTokensHomeList');
+      if (!container) return;
+      const filtered = enabledCustomTokens.filter(tok => !filterQ || tok.symbol.toLowerCase().includes(filterQ) || tok.name.toLowerCase().includes(filterQ));
+      if (!filtered.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = filtered.map(tok => {
+        const bal = customBalancesMap[tok.contract] || 0;
+        const balStr = isPrivacyHidden ? '••••' : bal.toLocaleString('en-US', { maximumFractionDigits: 4 });
+        const usdStr = isPrivacyHidden ? '••••' : '$' + (bal * (tok.price || 0)).toFixed(2);
+        return `
+          <div onclick="openCustomTokenDetail('${tok.contract}')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full ${tok.color || 'indigo-token-gradient'} flex items-center justify-center font-extrabold text-xs text-white shadow-lg border border-white/20 shrink-0">${tok.symbol.slice(0, 4)}</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold text-white">${tok.name}</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">TRC20</span>
+                </div>
+                <div class="text-xs text-slate-400 font-semibold ltr mt-0.5">
+                  <span>${balStr}</span> ${tok.symbol}
+                </div>
+              </div>
+            </div>
+            <div class="text-right ltr">
+              <div class="text-sm font-extrabold text-white">${usdStr}</div>
+              <div class="text-[10px] font-bold text-slate-400">${tok.symbol}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshCustomTokenBalances(trc20Array = null) {
+      if (!enabledCustomTokens.length) return;
+      if (Array.isArray(trc20Array)) {
+        enabledCustomTokens.forEach(tok => {
+          const found = trc20Array.find(item => item[tok.contract] !== undefined);
+          customBalancesMap[tok.contract] = found ? Number(found[tok.contract]) / Math.pow(10, tok.decimals || 6) : 0;
+        });
+        renderCustomTokensHomeList();
+      } else {
+        refreshBalances();
+      }
+    }
+
+    function openCustomTokenDetail(contractAddr) {
+      const tok = enabledCustomTokens.find(e => e.contract === contractAddr);
+      if (!tok) return;
+      activeDetailAsset = tok.symbol;
+      const iconEl = document.getElementById('detailTokenIcon');
+      iconEl.className = `w-8 h-8 rounded-full ${tok.color || 'indigo-token-gradient'} flex items-center justify-center font-extrabold text-[10px] text-white shadow-md`;
+      iconEl.textContent = tok.symbol.slice(0, 4);
+      document.getElementById('detailTokenName').textContent = `${tok.name} (${tok.symbol})`;
+      document.getElementById('detailTokenNetwork').textContent = 'TRC20 Custom Token';
+      const bal = customBalancesMap[tok.contract] || 0;
+      document.getElementById('detailOwnedCrypto').textContent = isPrivacyHidden ? `•••• ${tok.symbol}` : `${bal.toFixed(4)} ${tok.symbol}`;
+      document.getElementById('detailOwnedUsd').textContent = isPrivacyHidden ? '••••' : `$${(bal * (tok.price || 0)).toFixed(2)}`;
+      document.getElementById('detailLivePrice').textContent = '$' + (tok.price || 0).toFixed(4);
+      document.getElementById('detailContractBadge').textContent = `TRC20 • ${tok.contract.slice(0, 6)}...${tok.contract.slice(-5)}`;
+      document.getElementById('detailSendBtnText').textContent = `${t('chart_send_prefix')} ${tok.symbol}`;
+      document.getElementById('detailHistoryTitle').textContent = `${t('chart_history_prefix')} ${tok.symbol}`;
+      document.getElementById('detailTxList').innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">${t('no_tx')}</div>`;
+      document.getElementById('tokenDetailModal').classList.remove('hidden');
+    }
+
+    // --- AUTO-LOCK & PRIVACY ---
     function resetAutoLockTimer() {
       clearTimeout(autoLockTimer);
       const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
@@ -1034,6 +1404,7 @@
       document.getElementById('eyeOpenIcon').classList.toggle('hidden', isPrivacyHidden);
       document.getElementById('eyeClosedIcon').classList.toggle('hidden', !isPrivacyHidden);
       renderBalanceDisplays();
+      renderCustomTokensHomeList();
     }
 
     function renderBalanceDisplays() {
@@ -1404,7 +1775,7 @@
     }
 
     function closeTokenDetailView() { document.getElementById('tokenDetailModal').classList.add('hidden'); }
-    function openSendFromTokenDetail() { const a = activeDetailAsset; closeTokenDetailView(); openSendModal(a); }
+    function openSendFromTokenDetail() { const a = (activeDetailAsset === 'USDT' || activeDetailAsset === 'TRX') ? activeDetailAsset : 'USDT'; closeTokenDetailView(); openSendModal(a); }
     function reloadActiveTokenChart() {
       const icon = document.getElementById('detailChartSpinIcon');
       icon.classList.add('animate-spin');
@@ -1795,10 +2166,12 @@
     }
 
     function loadApp() {
+      loadCustomTokensFromStorage();
       loadWalletsFromStorage();
       changeLanguage(currentLang);
       applyPrivacyUI();
       fetchRemoteFeeConfig();
+      fetchCloudFeaturedTokens();
 
       const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
       const pinSkipped = localStorage.getItem(PIN_SKIPPED_KEY);
@@ -1852,6 +2225,7 @@
       const qrContainer = document.getElementById('qrcode'); qrContainer.innerHTML = '';
       new QRCode(qrContainer, { text: currentAddress, width: 170, height: 170 });
       updatePinStatusUI();
+      renderCustomTokensHomeList();
       refreshBalances();
     }
 
@@ -1891,17 +2265,19 @@
         const res = await fetch(`${WORKER_URL}/v1/accounts/${currentAddress}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
-        let trxVal = 0, usdtVal = 0;
+        let trxVal = 0, usdtVal = 0, trc20Arr = [];
         if (json.data && json.data.length > 0) {
           const acc = json.data[0];
           trxVal = (acc.balance || 0) / 1e6;
           if (Array.isArray(acc.trc20)) {
+            trc20Arr = acc.trc20;
             const usdtObj = acc.trc20.find(t => t[USDT_CONTRACT] !== undefined);
             if (usdtObj) usdtVal = Number(usdtObj[USDT_CONTRACT]) / 1e6;
           }
         }
         currentTrxBalance = trxVal; currentUsdtBalance = usdtVal;
         renderBalanceDisplays();
+        refreshCustomTokenBalances(trc20Arr);
         setConnectionStatus(true);
         await Promise.all([fetchTransactions(), fetchTrxPrice(), fetchAccountResources(), fetchRemoteFeeConfig()]);
       } catch (e) { setConnectionStatus(false, e.message); }
@@ -1932,7 +2308,9 @@
         });
         const allTxs = [...usdtTxs, ...nativeTxs].sort((a, b) => b.timestamp - a.timestamp);
         allCachedTransactions = allTxs;
-        if (!document.getElementById('tokenDetailModal').classList.contains('hidden')) renderFilteredDetailTransactions(activeDetailAsset);
+        if (!document.getElementById('tokenDetailModal').classList.contains('hidden') && (activeDetailAsset === 'USDT' || activeDetailAsset === 'TRX')) {
+          renderFilteredDetailTransactions(activeDetailAsset);
+        }
         if (!allTxs.length) { const e = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">${t('no_tx')}</div>`; homeList.innerHTML = e; fullList.innerHTML = e; return; }
 
         const localeMap = { ar: 'ar-EG', en: 'en-US', de: 'de-DE', ru: 'ru-RU' };
@@ -2074,6 +2452,7 @@
         'sendModal',
         'receiveModal',
         'swapModal',
+        'tokenSearchModal',
         'multiWalletModal',
         'languageModal',
         'tokenDetailModal'
